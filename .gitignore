@@ -1,0 +1,9 @@
+.env
+node_modules/
+
+# Personlige eksamensnoter
+eksamensnoter.md
+
+# Lokale miljøfiler
+.env.*
+!.env.example

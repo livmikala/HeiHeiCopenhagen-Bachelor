@@ -1,0 +1,282 @@
+[
+    {
+        "id": "pattern-1",
+        "name": "Sophie Scarf",
+        "designer": "PetiteKnit",
+        "category": "accessories",
+        "gauge": 22,
+        "needles": 3.5,
+        "sizes": [
+            { "size": "Lille", "lengthCm": 80 },
+            { "size": "Stor", "lengthCm": 102 }
+        ],
+        "yarnOptions": [
+            {
+                "optionId": "opt-1",
+                "description": "1 tråd cashmere by Mondial",
+                "requiredYarns": [
+                    {
+                        "brand": "Mondial",
+                        "name": "cashmere",
+                        "needleSize": "4-4.5",
+                        "gramsBySize": 
+                        {
+                            "Lille": 20,
+                            "Stor": 28
+                        }
+                    
+                    }
+                ]
+            },
+            {
+                "optionId": "opt-2",
+                "description": "1 tråd Cashmere classic by Cardiff",
+                "requiredYarns": [
+                    {
+                        "brand": "Cardiff",
+                        "name": "Cashmere Classivc",
+                        "needleSize": "3.5-4",
+                        "gramsBySize": 
+                        {
+                            "Lille": 20,
+                            "Stor": 28
+                        }
+                    
+                    }
+                ]
+            },
+            {
+                "optionId": "opt-3",
+                "description": "1 tråd Cashmere Premium by Lang Yarns",
+                "requiredYarns": [
+                    {
+                        "brand": "Lang Yarns",
+                        "name": "Cashmere Premium",
+                        "needleSize": "3.5-4.5",
+                        "gramsBySize": 
+                        {
+                            "Lille": 20,
+                            "Stor": 28
+                        }
+                    
+                    }
+                ]
+            },
+            {
+                "optionId": "opt-4",
+                "description": "1 tråd Cashmere 6/28 by Pascuali",
+                "requiredYarns": [
+                    {
+                        "brand": "Pascuali",
+                        "name": "Cashmere 6/28",
+                        "needleSize": "3",
+                        "gramsBySize": 
+                        {
+                            "Lille": 20,
+                            "Stor": 28
+                        }
+                    
+                    }
+                ]
+            },
+            {
+                "optionId": "opt-5",
+                "description": "1 tråd Cashmere by Sandnes Garn",
+                "requiredYarns": [
+                    {
+                        "brand": "Sandnes Garn",
+                        "name": "Cashmere",
+                        "needleSize": "3-4",
+                        "gramsBySize": 
+                        {
+                            "Lille": 20,
+                            "Stor": 28
+                        }
+                    
+                    }
+                ]
+            },
+            {
+                "optionId": "opt-6",
+                "description": "2 tråde Compatible Cashmere by Knitting for Olive",
+                "requiredYarns": [
+                    {
+                        "brand": "Knitting for Olive",
+                        "name": "Compatible Cashmere",
+                        "needleSize": "3",
+                        "gramsBySize": 
+                        {
+                            "Lille": 32,
+                            "Stor": 44
+                        }
+                    
+                    }
+                ]
+            },
+            {
+                "optionId": "opt-7",
+                "description": "Mini Alpakka by Sandnes Garn",
+                "requiredYarns": [
+                    {
+                        "brand": "Sandnes Garn",
+                        "name": "Mini alpakka",
+                        "needleSize": "3",
+                        "gramsBySize": 
+                        {
+                            "Lille": 30,
+                            "Stor": 35
+                        }
+                    
+                    }
+                ]
+            }
+            
+        ]
+    },
+    {
+        "id": "pattern-2",
+        "name": "Langebro-sæt",
+        "designer": "HeiHeiCopenhagen",
+        "category": "baby",
+        "gauge": 28,
+        "needles": 3,
+        "sizes": [
+            { "size": "0-3 mnd" },
+            { "size": "6 mnd" },
+            { "size": "1 år" },
+            { "size": "2 år" } 
+        ],
+        "yarnOptions": [
+            {
+                "optionId": "opt-1",
+                "description": "1 tråd Drops Baby Merino",
+                "requiredYarns": [
+                    {
+                        "brand": "Drops",
+                        "name": "Baby Merino",
+                        "needleSize": "3",
+                        "gramsBySize": 
+                        {
+                            "0-3 mnd": 200,
+                            "6 mnd": 250,
+                            "1 år": 300,
+                            "2 år": 350
+                        }
+                    
+                    }
+                ]
+            },
+            {
+                "optionId": "opt-2",
+                "description": "1 tråd Sandnes Sunday",
+                "requiredYarns": [
+                    {
+                        "brand": "Sandnes Garn",
+                        "name": "Sunday",
+                        "needleSize": "3",
+                        "gramsBySize": 
+                        {
+                            "0-3 mnd": 150,
+                            "6 mnd": 200,
+                            "1 år": 250,
+                            "2 år": 300
+                        }
+                    
+                    }
+                ]
+            },
+            {
+                "optionId": "opt-3",
+                "description": "1 tråd Filcolana Arwetta",
+                "requiredYarns": [
+                    {
+                        "brand": "Filcolana",
+                        "name": "Arwetta",
+                        "needleSize": "3",
+                        "gramsBySize": 
+                        {
+                            "0-3 mnd": 150,
+                            "6 mnd": 200,
+                            "1 år": 250,
+                            "2 år": 300
+                        }
+                    
+                    }
+                ]
+            },
+            {
+                "optionId": "opt-4",
+                "description": "1 tråd Knitting for Olive Merino",
+                "requiredYarns": [
+                    {
+                        "brand": "Knitting for Olive",
+                        "name": "Merino",
+                        "needleSize": "3",
+                        "gramsBySize": 
+                        {
+                            "0-3 mnd": 150,
+                            "6 mnd": 200,
+                            "1 år": 250,
+                            "2 år": 300
+                        }
+                    
+                    }
+                ]
+            }
+        ]
+    },
+      {
+        "id": "pattern-3",
+        "name": "Ruby Tuesday Vest",
+        "designer": "Popknit",
+        "category": "Dame",
+        "gauge": 16,
+        "needles": 6,
+        "tags": [ "restestrik", "flere farver" ],
+        "sizes": [
+            { "size": "XS/S" },
+            { "size": "S/M" },
+            { "size": "M/L" },
+            { "size": "L/XL" },
+            { "size": "XL/XXL" }
+        ],
+        "yarnOptions": [
+            {
+                "optionId": "opt-1",
+                "description": "Flerfarvet version: 3 tråde sammen, 2 tråde merino + 1 tråd tilia fordelt på 5 farver",
+                "requiredYarns": [
+                    {
+                        "brand": "Filcolana",
+                        "name": "Arwetta",
+                        "needleSize": "2.5-3",
+                        "gramsBySize": 
+                        {
+                            "XS/S": 350,
+                            "S/M": 350,
+                            "M/L": 350,
+                            "L/XL": 400,
+                            "XL/XXL": 400
+                        }
+                    
+                    },
+                    {
+                        "brand": "Filcolana",
+                        "name": "Tilia",
+                        "needleSize": "3.5-5",
+                        "gramsBySize": 
+                        {
+                            "XS/S": 100,
+                            "S/M": 100,
+                            "M/L": 100,
+                            "L/XL": 100,
+                            "XL/XXL": 100
+                        }
+                    
+                    }
+
+                ]
+            }
+        ]
+     } 
+
+]
