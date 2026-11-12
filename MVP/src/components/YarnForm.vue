@@ -6,35 +6,57 @@ const yarnBrand = ref ('')
 const yarnGrams = ref ('')
 const yarnMeters = ref ('')
 const yarnGramsPerSkein = ref ('')
+const yarnColor = ref ('')
+const yarnGauge = ref ('')
+const yarnNeedleSize = ref ('')
+
 const totalMeters = computed(() => {
-    if(!yarnGrams.value || !yarnGramsPerSkein.value || !yarnMeters.value) {
+    if(yarnGrams.value <= 0 || yarnGramsPerSkein.value <= 0 || yarnMeters.value <= 0) {
         return 0
     }
 
     return (yarnGrams.value / yarnGramsPerSkein.value) * yarnMeters.value
 })
-</script >
+function findPatterns() {
+    console.log('Brugeren vil finde opskrifter')
+}
+</script>
 <template>
     <h2>Tilføj garn til dit garnlager</h2>
+    <form @submit.prevent="findPatterns">
     <div>
         <label for="yarnName">Garnets navn:</label>
-        <input type="text" id="yarnName" v-model="yarnName" />
+        <input type="text" id="yarnName" v-model="yarnName"  placeholder="f.eks. Arwetta">
     </div>
     <div>
         <label for="yarnBrand">Mærke:</label>
-        <input type="text" id="yarnBrand" v-model="yarnBrand">
+        <input type="text" id="yarnBrand" v-model="yarnBrand" placeholder="f.eks. Filcolana">
     </div>
     <div>
-        <label for="yarnGrams">Gram:</label>
-        <input type="number" id="yarnGrams" v-model.number="yarnGrams" min="0" step="1">
+        <label for="yarnGrams">Samlet mængde garn (gram)*:</label>
+        <input type="number" id="yarnGrams" v-model.number="yarnGrams" min="0" step="1" placeholder="f.eks. 150" required>
     </div>
     <div>
-        <label for="yarnMeters">Garnets løbelængde:</label>
-        <input type="number" id="yarnMeters" v-model.number="yarnMeters" min="0" step="1">
+        <label for="yarnMeters">Løbelængde pr. nøgle (meter)*:</label>
+        <input type="number" id="yarnMeters" v-model.number="yarnMeters" min="0" step="1" placeholder="f.eks. 210" required>
     </div>
     <div>
-        <label for="yarnGramPerSkein">Gram pr. nøgle:</label>
-        <input type="number" id="yarnGramsPerSkein" v-model.number="yarnGramsPerSkein" min="0" step="1">
+        <label for="yarnGramsPerSkein">Gram pr. nøgle*:</label>
+        <input type="number" id="yarnGramsPerSkein" v-model.number="yarnGramsPerSkein" min="0" step="1" placeholder="f.eks. 50" required>
     </div>
-<p>Du har i alt {{totalMeters}} meter garn</p>   
+    <div>
+        <label for="yarnColor"> Farve:</label>
+        <input type="text" id="yarnColor" v-model="yarnColor" placeholder="f.eks. blå eller 147">
+    </div>
+    <div>
+        <label for="yarnGauge">Strikkefasthed(masker pr. 10 cm)*:</label>
+        <input type="text" id="yarnGauge" v-model="yarnGauge" placeholder="f.eks. 28 eller 28-30" required>
+    </div>
+    <div>
+        <label for="yarnNeedleSize">Pindestørrelse:</label>
+        <input type="text" id="yarnNeedleSize" v-model="yarnNeedleSize" placeholder="f.eks. 3 eller 3,5">
+    </div>
+<p>Du har i alt {{totalMeters}} meter garn</p>
+<button type="submit">Find opskrifter</button>
+    </form>   
 </template>
