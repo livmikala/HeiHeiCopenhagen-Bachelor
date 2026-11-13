@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue' 
 
+const yarnForm = ref(null)
 const yarnName = ref('')
 const yarnBrand = ref ('')
 const yarnGrams = ref ('')
@@ -20,10 +21,34 @@ const totalMeters = computed(() => {
 function findPatterns() {
     console.log('Brugeren vil finde opskrifter')
 }
+function saveYarn() {
+    if (!yarnForm.value.reportValidity()) {
+        return
+    }
+    const yarn = {
+        name: yarnName.value,
+        brand: yarnBrand.value,
+        grams: yarnGrams.value,
+        meters: yarnMeters.value,
+        gramsPerSkein: yarnGramsPerSkein.value,
+        color: yarnColor.value,
+        gauge: yarnGauge.value,
+        needleSize: yarnNeedleSize.value,
+        totalMeters: totalMeters.value
+    }
+    console.log(yarn)
+
+   const yarnInvertory = JSON.parse(localStorage.getItem('savedYarn')) || []
+
+   yarnInvertory.push(yarn)
+
+   localStorage.setItem('savedYarn', JSON.stringify(yarnInvertory))
+}
+
 </script>
 <template>
     <h2>Tilføj garn til dit garnlager</h2>
-    <form @submit.prevent="findPatterns">
+    <form ref="yarnForm" @submit.prevent="findPatterns">
     <div>
         <label for="yarnName">Garnets navn:</label>
         <input type="text" id="yarnName" v-model="yarnName"  placeholder="f.eks. Arwetta">
@@ -58,5 +83,6 @@ function findPatterns() {
     </div>
 <p>Du har i alt {{totalMeters}} meter garn</p>
 <button type="submit">Find opskrifter</button>
+<button type="button" @click="saveYarn">Gem i garnlager</button>
     </form>   
 </template>
