@@ -5,6 +5,6 @@ import YarnForm from './components/YarnForm.vue'
 <template>
   <main>
     <h1>HeiheiCopenhagen</h1>
-  <YarnForm />
+    <YarnForm />
   </main>
 </template>
