@@ -1,10 +1,15 @@
 <script setup>
-import YarnForm from './components/YarnForm.vue'
+import { RouterLink, RouterView } from 'vue-router'
 </script>
 
 <template>
   <main>
     <h1>HeiheiCopenhagen</h1>
-    <YarnForm />
+
+    <nav>
+      <RouterLink to="/">Forside</RouterLink>
+      <RouterLink to="/yarnInventory">Mit garnlager</RouterLink>
+    </nav>
+    <RouterView />
   </main>
 </template>

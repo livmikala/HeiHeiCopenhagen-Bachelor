@@ -1,9 +1,9 @@
 <script setup>
-import TheWelcome from '../components/TheWelcome.vue'
+import YarnForm from '@/components/YarnForm.vue';
 </script>
 
 <template>
   <main>
-    <TheWelcome />
+    <YarnForm />
   </main>
 </template>
