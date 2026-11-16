@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { calculateTotalMeters } from '@/utils/yarnCalculations'
 
 type Yarn = {
     name: string,
     brand: string,
     grams: number,
     meters: number,
-    gramPerSkein: number,
+    gramsPerSkein: number,
     color: string,
     gauge: string,
     needleSize: string,
@@ -15,22 +16,58 @@ type Yarn = {
 
 const savedYarn = ref<Yarn[]>(JSON.parse(localStorage.getItem('savedYarn') || '[]'))
 
+const editingIndex = ref<number | null>(null)
+const editingYarn = ref<Yarn | null>(null)
+
 function deleteYarn(index: number) {
     if (!window.confirm('Er du sikker på, at du vil slette dette garn?')) return
     
     savedYarn.value.splice(index, 1)
     localStorage.setItem('savedYarn', JSON.stringify(savedYarn.value))
 }
+
+function editYarn(index: number) {
+    editingIndex.value = index
+    editingYarn.value = { ...savedYarn.value[index]! }
+}
+function saveEditedYarn() {
+    if (editingIndex.value === null || editingYarn.value === null) return
+    editingYarn.value.totalMeters = calculateTotalMeters(
+        editingYarn.value.grams,
+        editingYarn.value.gramsPerSkein,
+        editingYarn.value.meters
+    )
+
+    savedYarn.value[editingIndex.value] = { ...editingYarn.value }
+
+    localStorage.setItem('savedYarn', JSON.stringify(savedYarn.value))
+
+    editingIndex.value = null
+    editingYarn.value = null
+}
+
+function cancelEdit() {
+    editingIndex.value = null
+    editingYarn.value = null
+}
 </script>
 <template>
     <h1>Mit garnlager</h1>
     <div v-for="(yarn, index) in savedYarn" :key="index">
-        <h2>{{ yarn.brand }} {{ yarn.name }} - {{ yarn.color }}</h2>
-        <p>{{ yarn.grams }} gram - {{ yarn.totalMeters }} meter</p>
+        <h2>{{ yarn.brand }} 
+
+            <input type="text" v-if="editingIndex === index && editingYarn" v-model="editingYarn.name">
+           <span v-else>{{ yarn.name }}</span> 
+           - {{ yarn.color }}</h2>
+        <p><input type="number" v-if="editingIndex === index && editingYarn"
+            v-model.number="editingYarn.grams">
+            <span v-else>{{ yarn.grams }}</span> gram - {{ yarn.totalMeters }} meter</p>
         <p>Strikkefasthed: {{ yarn.gauge }} m/10 cm</p>
     <div>
         <button type="button">Find opskrifter</button>
-        <button type="button">Rediger</button>
+        <button type="button" @click="editYarn(index)">Rediger</button>
+        <button type="button" @click="saveEditedYarn" v-if="editingIndex === index">Gem ændringer</button>
+        <button type="button" @click="cancelEdit" v-if="editingIndex === index">Annuller</button>
         <button type="button" @click="deleteYarn(index)">Slet</button>
     </div>    
     </div>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
+import { calculateTotalMeters } from '@/utils/yarnCalculations'
 
 const yarnForm = ref<HTMLFormElement | null>(null)
 const yarnName = ref('')
@@ -23,7 +24,7 @@ const totalMeters = computed(() => {
         return 0
     }
 
-  return (grams / gramsPerSkein) * meters
+  return calculateTotalMeters(grams, gramsPerSkein, meters)
 })
 
 function findPatterns() {
