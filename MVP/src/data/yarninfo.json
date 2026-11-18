@@ -1,0 +1,30 @@
+[
+    {
+        "id": "yarn-1",
+        "brand": "Filcolana",
+        "name": "Arwetta Classic",
+        "color": "101",
+        "fiberType": "80% wool, 20% nylon",
+        "yarnCategory": "sockyarn",
+        "weightInGrams": 150,
+        "gramsPerSkein": 50,
+        "metersPerSkein": 210,
+        "minGauge": 28,
+        "maxGauge": 30,
+        "needleSize": 3    
+    },
+    {
+        "id": "yarn-2",
+        "brand": "Drops Yarn",
+        "name": "Baby Merino",
+         "color": "",
+        "fiberType": "100% superwash wool",
+        "yarnCategory": "fine",
+        "weightInGrams": 80,
+        "gramsPerSkein": 50,
+        "metersPerSkein": 175,
+        "minGauge": 24,
+        "maxGauge": 24,
+        "needleSize": 3.5 
+    }
+]

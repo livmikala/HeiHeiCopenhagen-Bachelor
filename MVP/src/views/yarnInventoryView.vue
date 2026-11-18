@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { calculateTotalMeters } from '@/utils/yarnCalculations'
+import { matchGauge, parseGauge } from '@/utils/matchPatterns'
+import patterns from '@/data/patternInfo.json'
 
 type Yarn = {
     name: string,
@@ -15,6 +17,14 @@ type Yarn = {
 }
 
 const savedYarn = ref<Yarn[]>(JSON.parse(localStorage.getItem('savedYarn') || '[]'))
+
+function findPatterns(yarn: Yarn) {
+    const { minGauge, maxGauge } = parseGauge(yarn.gauge)
+
+    const matchingPatterns = patterns.filter((pattern) => matchGauge(minGauge, maxGauge, pattern.gauge))
+
+    console.log('Mulige opskrifter:', matchingPatterns)
+}
 
 const editingIndex = ref<number | null>(null)
 const editingYarn = ref<Yarn | null>(null)
@@ -64,7 +74,7 @@ function cancelEdit() {
             <span v-else>{{ yarn.grams }}</span> gram - {{ yarn.totalMeters }} meter</p>
         <p>Strikkefasthed: {{ yarn.gauge }} m/10 cm</p>
     <div>
-        <button type="button">Find opskrifter</button>
+        <button type="button" @click="findPatterns(yarn)">Find opskrifter</button>
         <button type="button" @click="editYarn(index)">Rediger</button>
         <button type="button" @click="saveEditedYarn" v-if="editingIndex === index">Gem ændringer</button>
         <button type="button" @click="cancelEdit" v-if="editingIndex === index">Annuller</button>
