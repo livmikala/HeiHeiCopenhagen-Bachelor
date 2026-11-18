@@ -24,6 +24,7 @@ function findPatterns(yarn: Yarn) {
     const matchingPatterns = patterns.filter((pattern) => matchGauge(minGauge, maxGauge, pattern.gauge))
 
     console.log('Mulige opskrifter:', matchingPatterns)
+    console.log('Brugerens samlede løbelængde:', yarn.totalMeters)
 }
 
 const editingIndex = ref<number | null>(null)

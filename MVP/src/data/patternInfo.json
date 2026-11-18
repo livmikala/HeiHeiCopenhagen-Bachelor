@@ -19,6 +19,8 @@
                         "brand": "Mondial",
                         "name": "cashmere",
                         "needleSize": "4-4.5",
+                        "gramsPerSkein": 25,
+                        "meters": 115,
                         "gramsBySize": 
                         {
                             "Lille": 20,
@@ -34,8 +36,10 @@
                 "requiredYarns": [
                     {
                         "brand": "Cardiff",
-                        "name": "Cashmere Classivc",
+                        "name": "Cashmere Classic",
                         "needleSize": "3.5-4",
+                        "gramsPerSkein": 25,
+                        "meters": 112,
                         "gramsBySize": 
                         {
                             "Lille": 20,
@@ -53,6 +57,8 @@
                         "brand": "Lang Yarns",
                         "name": "Cashmere Premium",
                         "needleSize": "3.5-4.5",
+                        "gramsPerSkein": 25,
+                        "meters": 115,
                         "gramsBySize": 
                         {
                             "Lille": 20,
@@ -70,6 +76,8 @@
                         "brand": "Pascuali",
                         "name": "Cashmere 6/28",
                         "needleSize": "3",
+                        "gramsPerSkein": 25,
+                        "meters": 112,
                         "gramsBySize": 
                         {
                             "Lille": 20,
@@ -87,6 +95,8 @@
                         "brand": "Sandnes Garn",
                         "name": "Cashmere",
                         "needleSize": "3-4",
+                        "gramsPerSkein": 25 ,
+                        "meters": 110,
                         "gramsBySize": 
                         {
                             "Lille": 20,
@@ -104,6 +114,8 @@
                         "brand": "Knitting for Olive",
                         "name": "Compatible Cashmere",
                         "needleSize": "3",
+                        "gramsPerSkein": 25,
+                        "meters": 150,
                         "gramsBySize": 
                         {
                             "Lille": 32,
@@ -121,6 +133,8 @@
                         "brand": "Sandnes Garn",
                         "name": "Mini alpakka",
                         "needleSize": "3",
+                        "gramsPerSkein": 50,
+                        "meters": 150,
                         "gramsBySize": 
                         {
                             "Lille": 30,
@@ -155,6 +169,8 @@
                         "brand": "Drops",
                         "name": "Baby Merino",
                         "needleSize": "3",
+                        "gramsPerSkein": 50,
+                        "meters": 175,
                         "gramsBySize": 
                         {
                             "0-3 mnd": 200,
@@ -174,6 +190,8 @@
                         "brand": "Sandnes Garn",
                         "name": "Sunday",
                         "needleSize": "3",
+                        "gramsPerSkein": 50,
+                        "meters": 235,
                         "gramsBySize": 
                         {
                             "0-3 mnd": 150,
@@ -193,6 +211,8 @@
                         "brand": "Filcolana",
                         "name": "Arwetta",
                         "needleSize": "3",
+                        "gramsPerSkein": 50,
+                        "meters": 210,
                         "gramsBySize": 
                         {
                             "0-3 mnd": 150,
@@ -212,6 +232,8 @@
                         "brand": "Knitting for Olive",
                         "name": "Merino",
                         "needleSize": "3",
+                        "gramsPerSkein": 50,
+                        "meters": 250,
                         "gramsBySize": 
                         {
                             "0-3 mnd": 150,
@@ -249,6 +271,8 @@
                         "brand": "Filcolana",
                         "name": "Arwetta",
                         "needleSize": "2.5-3",
+                        "gramsPerSkein": 50,
+                        "meters": 210,
                         "gramsBySize": 
                         {
                             "XS/S": 350,
@@ -263,6 +287,8 @@
                         "brand": "Filcolana",
                         "name": "Tilia",
                         "needleSize": "3.5-5",
+                        "gramsPerSkein": 25,
+                        "meters": 210,
                         "gramsBySize": 
                         {
                             "XS/S": 100,
