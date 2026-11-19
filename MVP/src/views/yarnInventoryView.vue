@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { calculateTotalMeters } from '@/utils/yarnCalculations'
-import { matchGauge, parseGauge } from '@/utils/matchPatterns'
+import { matchGauge, parseGauge, getMetersBySize, checkYarnMeters } from '@/utils/matchPatterns'
 import patterns from '@/data/patternInfo.json'
 
 type Yarn = {
@@ -25,6 +25,25 @@ function findPatterns(yarn: Yarn) {
 
     console.log('Mulige opskrifter:', matchingPatterns)
     console.log('Brugerens samlede løbelængde:', yarn.totalMeters)
+
+    matchingPatterns.forEach((pattern) => {
+        const patternYarn = pattern.yarnOptions[0]?.requiredYarns[0]
+
+        if (!patternYarn) return
+        
+        const metersBySize = getMetersBySize(
+            patternYarn.gramsBySize as Record<string, number>,
+            patternYarn.gramsPerSkein,
+            patternYarn.meters
+        )
+        const results = checkYarnMeters(
+            metersBySize,
+            yarn.totalMeters
+        )
+       
+
+        console.log(pattern.name, results)
+    })
 }
 
 const editingIndex = ref<number | null>(null)

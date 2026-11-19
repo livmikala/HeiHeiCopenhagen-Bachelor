@@ -42,3 +42,33 @@ export function calculateRequiredMeters(
 ) :  number {
     return (requiredGrams/gramsPerSkein) * metersPerSkein
 }
+
+export function getMetersBySize(
+    gramsBySize: Record<string, number>,
+    gramsPerSkein: number,
+    metersPerSkein: number
+) {
+    return getGramsBySize(gramsBySize).map(([Sanitizer, grams]) => {
+        return {
+            size: Sanitizer,
+            requiredMeters: calculateRequiredMeters(
+                grams,
+                gramsPerSkein,
+                metersPerSkein
+            )
+        }
+    })
+}
+
+export function checkYarnMeters(
+    metersBySize: { size: string; requiredMeters: number }[],
+    availableMeters: number
+) {
+return metersBySize.map((item) => {
+            return {
+                size: item.size,
+                requiredMeters: item.requiredMeters,
+                hasEnough: availableMeters >= item.requiredMeters
+            }
+        })
+}
