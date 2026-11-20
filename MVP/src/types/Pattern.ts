@@ -26,6 +26,6 @@ export type Pattern = {
     gauge: number
     needles: number
     sizes: PatternSize[]
-    tags?: string
+    tags?: string[]
     yarnOptions: YarnOption[]
 }

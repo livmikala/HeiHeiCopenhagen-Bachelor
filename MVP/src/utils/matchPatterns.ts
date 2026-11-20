@@ -1,3 +1,5 @@
+import type { Pattern }  from '@/types/Pattern'
+
 export function matchGauge (
     yarnMinGauge: number,
     yarnMaxGauge: number,
@@ -6,12 +8,12 @@ export function matchGauge (
     return patternGauge >= yarnMinGauge && patternGauge <= yarnMaxGauge
 }
 
-export function findMatchingPatterns<T extends{ gauge: number }>(
+export function findMatchingPatterns(
     minGauge: number,
     maxGauge: number,
-    patterns: T[]
-): T[] {
-    return patterns.filter((pattern) =>
+    patterns: Pattern[]
+): Pattern[] {
+    return patterns.filter(pattern =>
     matchGauge(minGauge, maxGauge, pattern.gauge)
 )
 }

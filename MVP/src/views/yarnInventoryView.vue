@@ -25,35 +25,32 @@ function findPatterns(yarn: Yarn) {
 
     console.log('Mulige opskrifter:', matchingPatterns)
     console.log('Brugerens samlede løbelængde:', yarn.totalMeters)
+    console.log('Brugerens valgte garn:', yarn.brand, yarn.name)
 
     matchingPatterns.forEach((pattern) => {
         pattern.yarnOptions.forEach((option) => {
+            const requiresMultipleYarns = option.requiredYarns.length > 1
             option.requiredYarns.forEach((requiredYarn) => {
         const metersBySize = getMetersBySize(
             requiredYarn.gramsBySize as Record<string, number>,
             requiredYarn.gramsPerSkein,
             requiredYarn.meters
         )
-
-        console.log(option.description, metersBySize)
+        
+        const results = requiresMultipleYarns
+            ? null
+            : checkYarnMeters(metersBySize, yarn.totalMeters)
+        console.log(
+            option.description, 
+            requiredYarn.name, 
+            results,
+            option.requiredYarns.length > 1
+            ? 'Kræver flere garntyper'
+            : 'Kræver én garntype'
+        )
         })
     })
-        const patternYarn = pattern.yarnOptions[0]?.requiredYarns[0]
-
-        if (!patternYarn) return
-        
-        const metersBySize = getMetersBySize(
-            patternYarn.gramsBySize as Record<string, number>,
-            patternYarn.gramsPerSkein,
-            patternYarn.meters
-        )
-        const results = checkYarnMeters(
-            metersBySize,
-            yarn.totalMeters
-        )
-       
-
-        console.log(pattern.name, results)
+            
     })
 }
 
