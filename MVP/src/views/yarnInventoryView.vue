@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { calculateTotalMeters } from '@/utils/yarnCalculations'
-import { matchGauge, parseGauge, getMetersBySize, checkYarnMeters } from '@/utils/matchPatterns'
+import { calculateTotalMeters, getMetersBySize } from '@/utils/yarnCalculations'
+import { matchGauge, parseGauge, checkYarnMeters, findMatchingPatterns } from '@/utils/matchPatterns'
 import patterns from '@/data/patternInfo.json'
 
 type Yarn = {
@@ -21,12 +21,23 @@ const savedYarn = ref<Yarn[]>(JSON.parse(localStorage.getItem('savedYarn') || '[
 function findPatterns(yarn: Yarn) {
     const { minGauge, maxGauge } = parseGauge(yarn.gauge)
 
-    const matchingPatterns = patterns.filter((pattern) => matchGauge(minGauge, maxGauge, pattern.gauge))
+    const matchingPatterns = findMatchingPatterns(minGauge, maxGauge, patterns)
 
     console.log('Mulige opskrifter:', matchingPatterns)
     console.log('Brugerens samlede løbelængde:', yarn.totalMeters)
 
     matchingPatterns.forEach((pattern) => {
+        pattern.yarnOptions.forEach((option) => {
+            option.requiredYarns.forEach((requiredYarn) => {
+        const metersBySize = getMetersBySize(
+            requiredYarn.gramsBySize as Record<string, number>,
+            requiredYarn.gramsPerSkein,
+            requiredYarn.meters
+        )
+
+        console.log(option.description, metersBySize)
+        })
+    })
         const patternYarn = pattern.yarnOptions[0]?.requiredYarns[0]
 
         if (!patternYarn) return

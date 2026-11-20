@@ -6,6 +6,16 @@ export function matchGauge (
     return patternGauge >= yarnMinGauge && patternGauge <= yarnMaxGauge
 }
 
+export function findMatchingPatterns<T extends{ gauge: number }>(
+    minGauge: number,
+    maxGauge: number,
+    patterns: T[]
+): T[] {
+    return patterns.filter((pattern) =>
+    matchGauge(minGauge, maxGauge, pattern.gauge)
+)
+}
+
 export function parseGauge(gauge: string) {
     const parts = gauge.split('-').map(Number)
 
@@ -13,12 +23,6 @@ export function parseGauge(gauge: string) {
     const maxGauge = parts[1] ?? parts[0]
 
     return { minGauge, maxGauge }
-}
-
-export function getGramsBySize(
-    gramsBySize: Record<string, number>
-) {
-    return Object.entries(gramsBySize)
 }
 
 export function checkYarnAmount(
@@ -31,31 +35,6 @@ export function checkYarnAmount(
             requiredGrams: requiredGrams,
             availableGrams: availableGrams,
             hasEnough: availableGrams >= requiredGrams
-        }
-    })
-}
-
-export function calculateRequiredMeters(
-    requiredGrams: number,
-    gramsPerSkein: number,
-    metersPerSkein: number
-) :  number {
-    return (requiredGrams/gramsPerSkein) * metersPerSkein
-}
-
-export function getMetersBySize(
-    gramsBySize: Record<string, number>,
-    gramsPerSkein: number,
-    metersPerSkein: number
-) {
-    return getGramsBySize(gramsBySize).map(([Sanitizer, grams]) => {
-        return {
-            size: Sanitizer,
-            requiredMeters: calculateRequiredMeters(
-                grams,
-                gramsPerSkein,
-                metersPerSkein
-            )
         }
     })
 }
