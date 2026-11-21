@@ -19,6 +19,7 @@ export function findMatchingPatterns(
 }
 
 export function parseGauge(gauge: string) {
+    gauge = String(gauge)
     const parts = gauge.split('-').map(Number)
 
     const minGauge = parts[0]
