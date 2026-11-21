@@ -56,6 +56,13 @@ function findPatterns(yarn: Yarn) {
   })
 }
 
+async function searchBravePatterns() {
+    const response = await fetch('/api/search-patterns?q=knitting%20pattern%20sweater')
+    const results = await response.json()
+
+    console.log('Resultater fra Brave:', results)
+}
+
 const editingIndex = ref<number | null>(null)
 const editingYarn = ref<Yarn | null>(null)
 

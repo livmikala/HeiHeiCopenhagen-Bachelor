@@ -40,3 +40,8 @@ __screenshots__/
 
 # Personlige eksamensnoter
 eksamensnoter.md
+
+# Miljøvariabler og hemmelige API-nøgler
+.env
+.env.*
+!.env.example
