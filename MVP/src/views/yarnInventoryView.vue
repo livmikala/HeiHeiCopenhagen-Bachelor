@@ -93,7 +93,7 @@ function cancelEdit() {
 </script>
 <template>
   <h1>Mit garnlager</h1>
-  <div v-for="(yarn, index) in savedYarn" :key="index">
+  <div v-for="(yarn, index) in savedYarn" :key="index" class="yarn-card">
     <h3 v-if="editingIndex === index">Rediger garn</h3>
     <h2 v-if="editingIndex !== index">
         {{ yarn.brand }} {{ yarn.name }} - {{ yarn.color }}
@@ -162,3 +162,17 @@ function cancelEdit() {
     </div>
   </div>
 </template>
+<style scoped>
+.yarn-card {
+    border: 1px solid black;
+    border-radius: 5px;
+    padding: 0.8rem;
+    margin: 0.5rem 0;
+}
+
+.edit-fields {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+}
+</style>
