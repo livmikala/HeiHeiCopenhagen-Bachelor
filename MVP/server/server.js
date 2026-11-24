@@ -11,7 +11,8 @@ app.get('/api/test', (req, res) => {
 })
 
 app.get('/api/search-patterns', async (req, res) => {
-    const query =req.query.q
+    const query = req.query.q
+    console.log('Express modtager søgningen:', query)
     try {
     const url = new URL('https://api.search.brave.com/res/v1/web/search')
     url.searchParams.set('q', query)
@@ -37,11 +38,53 @@ app.get('/api/search-patterns', async (req, res) => {
     }))
 
     res.json(results)
-    
+
 } catch (error) {
     console.error(error)
     res.status(500).json({ error: 'Søgningen mislykkedes' })
 }
+})
+
+app.get('/api/test-pattern-page', async (req, res) => {
+    try {
+        const url = req.query.url
+
+        const response = await fetch(url)
+
+        console.log('Opskriftssidens status:', response.status)
+
+        const html = await response.text()
+
+        console.log('HTML hentet:', html.length, 'tegn')
+        console.log('Indeholder strikkefasthed:', html.toLowerCase().includes('strikkefasthed'))
+
+        const position = html.toLowerCase().indexOf('strikkefasthed')
+
+        const tekst = html.slice(position, position + 500)
+        console.log('Tekst omkring strikkefasthed:', tekst)
+
+        const aiTekst = html.slice(Math.max(0, position - 2000), position + 2000)
+        console.log('Tekst til AI:', aiTekst)
+
+        const metaDescription = html.match(/<meta property="og:description" content="([^"]*)"/i)
+        console.log('Meta description:', metaDescription?.[1])
+
+        const aiInput = metaDescription?.[1] || aiTekst
+        console.log('AI input:', aiInput)
+
+        const match = tekst.match(/10\s*cm\s*=\s*(\d+)\s*masker/i) || 
+        tekst.match(/strikkefasthed:\s*(\d+)\s*masker/i)
+        console.log('Fundet antal masker:', match?.[1] ?? 'Ikke fundet')
+
+        res.json({
+            status: response.status,
+            htmlLength: html.length
+        })
+    } catch (error) {
+        console.log('Fejl ved hentning af opskriftssiden:', error)
+        res.status(500).json({ error: 'Kunne ikke hente opskriftssiden'})
+    }
+    
 })
 
 app.listen(PORT, () => {

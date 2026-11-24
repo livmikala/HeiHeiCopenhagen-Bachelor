@@ -24,6 +24,7 @@ type Yarn = {
 const savedYarn = ref<Yarn[]>(JSON.parse(localStorage.getItem('savedYarn') || '[]'))
 
 function findPatterns(yarn: Yarn) {
+    searchBravePatterns(yarn)
   const { minGauge, maxGauge } = parseGauge(yarn.gauge)
 
   const matchingPatterns = findMatchingPatterns(minGauge, maxGauge, patterns)
@@ -56,11 +57,30 @@ function findPatterns(yarn: Yarn) {
   })
 }
 
-async function searchBravePatterns() {
-    const response = await fetch('/api/search-patterns?q=knitting%20pattern%20sweater')
+async function searchBravePatterns(yarn: Yarn) {
+    const { minGauge, maxGauge } = parseGauge(yarn.gauge)
+    const query = `"strikkeopskrift" "strikkefasthed" "størrelser" sweater`
+    console.log('Søgeord sendt til Brave:', query)
+    const response = await fetch(`/api/search-patterns?q=${encodeURIComponent(query)}`)
     const results = await response.json()
 
     console.log('Resultater fra Brave:', results)
+    results.forEach((result: { title: string; description: string; url: string }) => {
+        const description = result.description
+        .replace(/>[^>]*>/g, '')
+        .replace(/<[^>]*$/g, '')
+        .toLowerCase()
+        console.log('Renset beskrivelse:', description)
+        const hasGauge = description.includes('strikkefasthed')
+        const isGuide = result.title.toLocaleLowerCase().includes('sådan')
+        const gaugeMatch = description.match(/strikkefasthed:\s*(\d+)\s*masker/i)
+
+        console.log('Opskrift:', result.title)
+        console.log('URL:', result.url)
+        console.log('Indeholder strikkefasthed:', hasGauge)
+        console.log('Mulig vejledning:', isGuide)
+        console.log('Fundet strikkefasthed:', gaugeMatch)
+    })
 }
 
 const editingIndex = ref<number | null>(null)

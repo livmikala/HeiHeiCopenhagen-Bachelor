@@ -3,6 +3,7 @@
         "id": "pattern-1",
         "name": "Sophie Scarf",
         "designer": "PetiteKnit",
+        "url": "https://www.petiteknit.com/products/sophie-scarf",
         "category": "accessories",
         "gauge": 22,
         "needles": 3.5,
@@ -137,6 +138,7 @@
         "id": "pattern-2",
         "name": "Langebro-sæt",
         "designer": "HeiHeiCopenhagen",
+        "url": "https://heiheicph.dk/?product=langebro-saet-opskrift",
         "category": "baby",
         "gauge": 28,
         "needles": 3,
@@ -229,6 +231,7 @@
         "id": "pattern-3",
         "name": "Ruby Tuesday Vest",
         "designer": "Popknit",
+        "url": "https://www.popknit.net/products/ruby-tuesday-vest",
         "category": "Dame",
         "gauge": 16,
         "needles": 6,
@@ -277,6 +280,55 @@
                 ]
             }
         ]
+     },
+     {
+        "id": "pattern-4",
+        "name": "Niels Sweater",
+        "designer": "PetiteKnit",
+        "url": "https://www.petiteknit.com/products/niels-sweater?",
+        "category": "Herre",
+        "gauge": 20,
+        "needles": 4,
+        "sizes": [
+            { "size": "XS" },
+            { "size": "S" },
+            { "size": "M" },
+            { "size": "L" },
+            { "size": "XL" },
+            { "size": "2XL" },
+            { "size": "3XL" },
+            { "size": "4XL" },
+            { "size": "5XL" }
+        ],
+        "yarnOptions": [
+            {
+                "optionId": "opt-1",
+                "description": "Niels Sweater strikkes oppefra og ned. Først strikkes øverste del af ryggen med vendepinde og udtagninger. Derefter strikkes skuldrene ud fra opsamlede masker øverst på rygstykket. Der samles masker op langs skuldrene, og resten af bærestykket strikkes rundt på rundpinden. Kroppen strikkes rundt på rundpind, og ærmerne strikkes rundt på strømpepinde eller med Magic Loop-teknik. Til slut strikkes en ombukket ribkant med dobbeltstrik i halsåbningen",
+                "requiredYarns": [
+                    {
+                        "brand": "Sandnes Garn",
+                        "name": "Peer Gynt",
+                        "needleSize": "3.5-4",
+                        "gramsBySize": 
+                        {
+                            "XS": 650,
+                            "S": 700,
+                            "M": 750,
+                            "L": 800,
+                            "XL": 850,
+                            "2XL": 900,
+                            "3XL": 950,    
+                            "4XL": 1000,
+                            "5XL": 1050
+                
+                        }
+                    
+                    }
+
+                ]
+            }
+        ]
      } 
+ 
 
 ]
