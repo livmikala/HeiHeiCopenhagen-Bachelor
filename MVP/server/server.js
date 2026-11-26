@@ -1,10 +1,12 @@
 import express from 'express'
 import 'dotenv/config'
+import { createPatternPrompt, extractPatternData } from './services/aiService.js'
 
 const app = express()
 const PORT = 3000
 
 console.log('Brave API-nøgle fundet:', Boolean(process.env.BRAVE_API_KEY))
+console.log('OpenAI API-nøgle fundet:', Boolean(process.env.OPENAI_API_KEY))
 
 app.get('/api/test', (req, res) => {
     res.json({ message: 'Hej fra HeiHeiCopenhagen backend'})
@@ -71,6 +73,22 @@ app.get('/api/test-pattern-page', async (req, res) => {
 
         const aiInput = metaDescription?.[1] || aiTekst
         console.log('AI input:', aiInput)
+
+        const prompt = createPatternPrompt(aiInput)
+        console.log('AI-prompt:', prompt)
+
+        const aiData = await extractPatternData(prompt)
+        const message = aiData.output.find(item => item.type === 'message')
+        const aiText = message?.content.find(item => item.type === 'output_text')?.text
+
+        if(!aiText) {
+            throw new Error ('AI returnerede ingen opskriftsdata')
+        }
+
+        const patternData = JSON.parse(aiText)
+        
+        console.dir(patternData, { depth: null })
+        console.log('Tokenforbrug:', aiData.usage)
 
         const match = tekst.match(/10\s*cm\s*=\s*(\d+)\s*masker/i) || 
         tekst.match(/strikkefasthed:\s*(\d+)\s*masker/i)
