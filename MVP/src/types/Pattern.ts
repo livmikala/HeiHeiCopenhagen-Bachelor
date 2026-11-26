@@ -14,17 +14,18 @@ export type RequiredYarn = {
 
 export type YarnOption = {
     optionId: string
-    description: string
-    requiredYarns: RequiredYarn[]
+    description?: string
+    requiredYarns?: RequiredYarn[]
 }
 
 export type Pattern = {
     id: string
     name: string
-    designer: string
-    category: string
+    designer: string | null
+    url: string
+    category: string | null
     gauge: number
-    needles: number
+    needles: number | null
     sizes: PatternSize[]
     tags?: string[]
     yarnOptions: YarnOption[]

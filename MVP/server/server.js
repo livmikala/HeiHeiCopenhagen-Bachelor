@@ -1,6 +1,8 @@
 import express from 'express'
 import 'dotenv/config'
 import { createPatternPrompt, extractPatternData } from './services/aiService.js'
+import { validatePatternData } from './utils/patternValidation.js'
+import { normalizePatternData } from './utils/patternNormalization.js'
 
 const app = express()
 const PORT = 3000
@@ -86,18 +88,26 @@ app.get('/api/test-pattern-page', async (req, res) => {
         }
 
         const patternData = JSON.parse(aiText)
+        if (!validatePatternData(patternData)) {
+            throw new Error('Opskriften indeholder ugyldige eller manglende data')
+        }
         
-        console.dir(patternData, { depth: null })
+        console.log('Validering af opskriftsdata: Godkendt')
+        
+        const normalizedPattern = normalizePatternData(patternData, url)
+
+        console.log('Normaliseret opskrift:')
+        console.dir(normalizedPattern, { depth: null })
+
+
         console.log('Tokenforbrug:', aiData.usage)
 
         const match = tekst.match(/10\s*cm\s*=\s*(\d+)\s*masker/i) || 
         tekst.match(/strikkefasthed:\s*(\d+)\s*masker/i)
         console.log('Fundet antal masker:', match?.[1] ?? 'Ikke fundet')
 
-        res.json({
-            status: response.status,
-            htmlLength: html.length
-        })
+        res.json(normalizedPattern)
+        
     } catch (error) {
         console.log('Fejl ved hentning af opskriftssiden:', error)
         res.status(500).json({ error: 'Kunne ikke hente opskriftssiden'})
