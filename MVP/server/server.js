@@ -11,110 +11,114 @@ console.log('Brave API-nøgle fundet:', Boolean(process.env.BRAVE_API_KEY))
 console.log('OpenAI API-nøgle fundet:', Boolean(process.env.OPENAI_API_KEY))
 
 app.get('/api/test', (req, res) => {
-    res.json({ message: 'Hej fra HeiHeiCopenhagen backend'})
+  res.json({ message: 'Hej fra HeiHeiCopenhagen backend' })
 })
 
 app.get('/api/search-patterns', async (req, res) => {
-    const query = req.query.q
-    console.log('Express modtager søgningen:', query)
-    try {
+  const query = req.query.q
+  console.log('Express modtager søgningen:', query)
+  try {
     const url = new URL('https://api.search.brave.com/res/v1/web/search')
     url.searchParams.set('q', query)
     url.searchParams.set('count', '5')
 
     const response = await fetch(url, {
-        headers: {
-            'X-Subscription-Token': process.env.BRAVE_API_KEY,
-            'Accept': 'application/json'
-        }
+      headers: {
+        'X-Subscription-Token': process.env.BRAVE_API_KEY,
+        Accept: 'application/json',
+      },
     })
     if (!response.ok) {
-        throw new Error (`Brave API-fejl: ${response.status}`)
+      throw new Error(`Brave API-fejl: ${response.status}`)
     }
 
     const data = await response.json()
 
-
-    const results = (data.web?.results ?? []).map(result => ({
-        title: result.title,
-        url: result.url,
-        description: result.description
+    const results = (data.web?.results ?? []).map((result) => ({
+      title: result.title,
+      url: result.url,
+      description: result.description,
     }))
 
     res.json(results)
-
-} catch (error) {
+  } catch (error) {
     console.error(error)
     res.status(500).json({ error: 'Søgningen mislykkedes' })
-}
+  }
 })
 
 app.get('/api/test-pattern-page', async (req, res) => {
-    try {
-        const url = req.query.url
+  try {
+    const url = req.query.url
 
-        const response = await fetch(url)
+    const response = await fetch(url)
 
-        console.log('Opskriftssidens status:', response.status)
+    console.log('Opskriftssidens status:', response.status)
 
-        const html = await response.text()
+    const html = await response.text()
 
-        console.log('HTML hentet:', html.length, 'tegn')
-        console.log('Indeholder strikkefasthed:', html.toLowerCase().includes('strikkefasthed'))
+    console.log('HTML hentet:', html.length, 'tegn')
+    console.log('Indeholder strikkefasthed:', html.toLowerCase().includes('strikkefasthed'))
 
-        const position = html.toLowerCase().indexOf('strikkefasthed')
+    const position = html.toLowerCase().indexOf('strikkefasthed')
 
-        const tekst = html.slice(position, position + 500)
-        console.log('Tekst omkring strikkefasthed:', tekst)
+    const tekst = html.slice(position, position + 500)
+    console.log('Tekst omkring strikkefasthed:', tekst)
 
-        const aiTekst = html.slice(Math.max(0, position - 2000), position + 2000)
-        console.log('Tekst til AI:', aiTekst)
+    const aiTekst = html.slice(Math.max(0, position - 2000), position + 2000)
+    console.log('Tekst til AI:', aiTekst)
 
-        const metaDescription = html.match(/<meta property="og:description" content="([^"]*)"/i)
-        console.log('Meta description:', metaDescription?.[1])
+    const metaDescription = html.match(/<meta property="og:description" content="([^"]*)"/i)
+    console.log('Meta description:', metaDescription?.[1])
 
-        const aiInput = metaDescription?.[1] || aiTekst
-        console.log('AI input:', aiInput)
+    const metaText = metaDescription?.[1] || ''
 
-        const prompt = createPatternPrompt(aiInput)
-        console.log('AI-prompt:', prompt)
+    const pageTitle = html.match(/<title>(.*?)<\/title>/is)?.[1] || ''
 
-        const aiData = await extractPatternData(prompt)
-        const message = aiData.output.find(item => item.type === 'message')
-        const aiText = message?.content.find(item => item.type === 'output_text')?.text
+    const aiInput = metaText.toLowerCase().includes('strikkefasthed')
+      ? `${pageTitle}\n${metaText}`
+      : `${pageTitle}\n${metaText}\n${aiTekst}`
+    console.log('AI input:', aiInput)
 
-        if(!aiText) {
-            throw new Error ('AI returnerede ingen opskriftsdata')
-        }
+    const prompt = createPatternPrompt(aiInput)
+    console.log('AI-prompt:', prompt)
 
-        const patternData = JSON.parse(aiText)
-        if (!validatePatternData(patternData)) {
-            throw new Error('Opskriften indeholder ugyldige eller manglende data')
-        }
-        
-        console.log('Validering af opskriftsdata: Godkendt')
-        
-        const normalizedPattern = normalizePatternData(patternData, url)
+    const aiData = await extractPatternData(prompt)
+    const message = aiData.output.find((item) => item.type === 'message')
+    const aiText = message?.content.find((item) => item.type === 'output_text')?.text
 
-        console.log('Normaliseret opskrift:')
-        console.dir(normalizedPattern, { depth: null })
-
-
-        console.log('Tokenforbrug:', aiData.usage)
-
-        const match = tekst.match(/10\s*cm\s*=\s*(\d+)\s*masker/i) || 
-        tekst.match(/strikkefasthed:\s*(\d+)\s*masker/i)
-        console.log('Fundet antal masker:', match?.[1] ?? 'Ikke fundet')
-
-        res.json(normalizedPattern)
-        
-    } catch (error) {
-        console.log('Fejl ved hentning af opskriftssiden:', error)
-        res.status(500).json({ error: 'Kunne ikke hente opskriftssiden'})
+    if (!aiText) {
+      throw new Error('AI returnerede ingen opskriftsdata')
     }
-    
+
+    const patternData = JSON.parse(aiText)
+    console.log('AI-data inden validering:')
+    console.dir(patternData, { depth: null })
+    if (!validatePatternData(patternData)) {
+      throw new Error('Opskriften indeholder ugyldige eller manglende data')
+    }
+
+    console.log('Validering af opskriftsdata: Godkendt')
+
+    const normalizedPattern = normalizePatternData(patternData, url)
+
+    console.log('Normaliseret opskrift:')
+    console.dir(normalizedPattern, { depth: null })
+
+    console.log('Tokenforbrug:', aiData.usage)
+
+    const match =
+      tekst.match(/10\s*cm\s*=\s*(\d+)\s*masker/i) ||
+      tekst.match(/strikkefasthed:\s*(\d+)\s*masker/i)
+    console.log('Fundet antal masker:', match?.[1] ?? 'Ikke fundet')
+
+    res.json(normalizedPattern)
+  } catch (error) {
+    console.log('Fejl ved hentning af opskriftssiden:', error)
+    res.status(500).json({ error: 'Kunne ikke hente opskriftssiden' })
+  }
 })
 
 app.listen(PORT, () => {
-    console.log(`Serveren kører på ${PORT}`)
+  console.log(`Serveren kører på ${PORT}`)
 })

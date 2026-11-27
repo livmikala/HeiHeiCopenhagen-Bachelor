@@ -25,81 +25,83 @@ type Yarn = {
 const savedYarn = ref<Yarn[]>(JSON.parse(localStorage.getItem('savedYarn') || '[]'))
 
 async function findPatterns(yarn: Yarn) {
-   const pattern = await fetchPatternData(
-    'https://www.petiteknit.com/products/niels-sweater'
-   )
+  try {
+    const searchResults = await searchBravePatterns(yarn)
 
-  console.log('Opskrift fra backend:', pattern) 
-  const { minGauge, maxGauge } = parseGauge(yarn.gauge)
+    if (searchResults.length === 0) {
+      console.log('Ingen opskrifter fundet')
+      return
+    }
 
-  const matchingPatterns = findMatchingPatterns(minGauge, maxGauge, [pattern])
+    const selectedResult = searchResults[0]
 
-  console.log('Mulige opskrifter:', matchingPatterns)
-  console.log('Brugerens samlede løbelængde:', yarn.totalMeters)
-  console.log('Brugerens valgte garn:', yarn.brand, yarn.name)
+    console.log('Valgt søgeresultat:', selectedResult)
 
-  matchingPatterns.forEach((pattern) => {
-    pattern.yarnOptions.forEach((option) => {
-      const requiresMultipleYarns = option.requiredYarns.length > 1
-      option.requiredYarns.forEach((requiredYarn) => {
-        const metersBySize = getMetersBySize(
-          requiredYarn.gramsBySize as Record<string, number>,
-          requiredYarn.gramsPerSkein,
-          requiredYarn.meters,
-        )
+    const pattern = await fetchPatternData(selectedResult.url)
 
-        const results = requiresMultipleYarns
-          ? null
-          : checkYarnMeters(metersBySize, yarn.totalMeters)
-        console.log(
-          option.description,
-          requiredYarn.name,
-          results,
-          option.requiredYarns.length > 1 ? 'Kræver flere garntyper' : 'Kræver én garntype',
-        )
+    console.log('Opskrift fra backend:', pattern)
+    const { minGauge, maxGauge } = parseGauge(yarn.gauge)
+
+    const matchingPatterns = findMatchingPatterns(minGauge, maxGauge, [pattern])
+
+    console.log('Mulige opskrifter:', matchingPatterns)
+    console.log('Brugerens samlede løbelængde:', yarn.totalMeters)
+    console.log('Brugerens valgte garn:', yarn.brand, yarn.name)
+
+    matchingPatterns.forEach((pattern) => {
+      pattern.yarnOptions.forEach((option) => {
+        const requiresMultipleYarns = option.requiredYarns.length > 1
+        option.requiredYarns.forEach((requiredYarn) => {
+          const metersBySize = getMetersBySize(
+            requiredYarn.gramsBySize as Record<string, number>,
+            requiredYarn.gramsPerSkein,
+            requiredYarn.meters,
+          )
+
+          const results = requiresMultipleYarns
+            ? null
+            : checkYarnMeters(metersBySize, yarn.totalMeters)
+          console.log(
+            option.description,
+            requiredYarn.name,
+            results,
+            option.requiredYarns.length > 1 ? 'Kræver flere garntyper' : 'Kræver én garntype',
+          )
+        })
       })
     })
-  })
+  } catch (error) {
+    console.error('Fejl ved søgning efter opskrifter:', error)
+  }
 }
 
 async function searchBravePatterns(yarn: Yarn) {
-    const { minGauge, maxGauge } = parseGauge(yarn.gauge)
-    const query = `"strikkeopskrift" "strikkefasthed" "størrelser" sweater`
-    console.log('Søgeord sendt til Brave:', query)
-    const response = await fetch(`/api/search-patterns?q=${encodeURIComponent(query)}`)
-    const results = await response.json()
+  const query = `"strikkeopskrift" "strikkefasthed" "størrelser" sweater`
 
-    console.log('Resultater fra Brave:', results)
-    results.forEach((result: { title: string; description: string; url: string }) => {
-        const description = result.description
-        .replace(/>[^>]*>/g, '')
-        .replace(/<[^>]*$/g, '')
-        .toLowerCase()
-        console.log('Renset beskrivelse:', description)
-        const hasGauge = description.includes('strikkefasthed')
-        const isGuide = result.title.toLocaleLowerCase().includes('sådan')
-        const gaugeMatch = description.match(/strikkefasthed:\s*(\d+)\s*masker/i)
+  console.log('Søgeord sendt til Brave:', query)
 
-        console.log('Opskrift:', result.title)
-        console.log('URL:', result.url)
-        console.log('Indeholder strikkefasthed:', hasGauge)
-        console.log('Mulig vejledning:', isGuide)
-        console.log('Fundet strikkefasthed:', gaugeMatch)
-    })
+  const response = await fetch(`/api/search-patterns?q=${encodeURIComponent(query)}`)
+
+  if (!response.ok) {
+    throw new Error('Brave-søgningen mislykkedes')
+  }
+
+  const results = await response.json()
+
+  console.log('Resultater fra Brave:', results)
+
+  return results
 }
 
 async function fetchPatternData(url: string): Promise<Pattern> {
-  const response = await fetch(
-    `/api/test-pattern-page?url=${encodeURIComponent(url)}`
-  )
-  
+  const response = await fetch(`/api/test-pattern-page?url=${encodeURIComponent(url)}`)
+
   if (!response.ok) {
     throw new Error('Kunne ikke hente opskriftsdata')
   }
 
   const pattern = await response.json()
   return pattern
-  
 }
 
 const editingIndex = ref<number | null>(null)
@@ -141,26 +143,24 @@ function cancelEdit() {
   <h1>Mit garnlager</h1>
   <div v-for="(yarn, index) in savedYarn" :key="index" class="yarn-card">
     <h3 v-if="editingIndex === index">Rediger garn</h3>
-    <h2 v-if="editingIndex !== index">
-        {{ yarn.brand }} {{ yarn.name }} - {{ yarn.color }}
-    </h2>
-        <div v-if="editingIndex === index && editingYarn" class="edit-fields">
-          <label>
-            Garnmærke:
-            <input type="text" v-model="editingYarn.brand" />
-          </label>
-         
-          <label>
-            Garnnavn:
-            <input type="text" v-model="editingYarn.name" />
-          </label>
-    
-          <label>
-            Farve:
-            <input type="text" v-model="editingYarn.color" />
-           </label>
-        </div>
-   
+    <h2 v-if="editingIndex !== index">{{ yarn.brand }} {{ yarn.name }} - {{ yarn.color }}</h2>
+    <div v-if="editingIndex === index && editingYarn" class="edit-fields">
+      <label>
+        Garnmærke:
+        <input type="text" v-model="editingYarn.brand" />
+      </label>
+
+      <label>
+        Garnnavn:
+        <input type="text" v-model="editingYarn.name" />
+      </label>
+
+      <label>
+        Farve:
+        <input type="text" v-model="editingYarn.color" />
+      </label>
+    </div>
+
     <p>
       <input
         type="number"
@@ -210,15 +210,15 @@ function cancelEdit() {
 </template>
 <style scoped>
 .yarn-card {
-    border: 1px solid black;
-    border-radius: 5px;
-    padding: 0.8rem;
-    margin: 0.5rem 0;
+  border: 1px solid black;
+  border-radius: 5px;
+  padding: 0.8rem;
+  margin: 0.5rem 0;
 }
 
 .edit-fields {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 0.5rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
 }
 </style>
