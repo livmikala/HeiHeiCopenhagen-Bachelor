@@ -7,7 +7,8 @@ import {
   checkYarnMeters,
   findMatchingPatterns,
 } from '@/utils/matchPatterns'
-import patterns from '@/data/patternInfo.json'
+/* import patterns from '@/data/patternInfo.json' */
+import type { Pattern } from '@/types/Pattern'
 
 type Yarn = {
   name: string
@@ -23,11 +24,15 @@ type Yarn = {
 
 const savedYarn = ref<Yarn[]>(JSON.parse(localStorage.getItem('savedYarn') || '[]'))
 
-function findPatterns(yarn: Yarn) {
-    searchBravePatterns(yarn)
+async function findPatterns(yarn: Yarn) {
+   const pattern = await fetchPatternData(
+    'https://www.petiteknit.com/products/niels-sweater'
+   )
+
+  console.log('Opskrift fra backend:', pattern) 
   const { minGauge, maxGauge } = parseGauge(yarn.gauge)
 
-  const matchingPatterns = findMatchingPatterns(minGauge, maxGauge, patterns)
+  const matchingPatterns = findMatchingPatterns(minGauge, maxGauge, [pattern])
 
   console.log('Mulige opskrifter:', matchingPatterns)
   console.log('Brugerens samlede løbelængde:', yarn.totalMeters)
@@ -81,6 +86,20 @@ async function searchBravePatterns(yarn: Yarn) {
         console.log('Mulig vejledning:', isGuide)
         console.log('Fundet strikkefasthed:', gaugeMatch)
     })
+}
+
+async function fetchPatternData(url: string): Promise<Pattern> {
+  const response = await fetch(
+    `/api/test-pattern-page?url=${encodeURIComponent(url)}`
+  )
+  
+  if (!response.ok) {
+    throw new Error('Kunne ikke hente opskriftsdata')
+  }
+
+  const pattern = await response.json()
+  return pattern
+  
 }
 
 const editingIndex = ref<number | null>(null)

@@ -1,12 +1,12 @@
 export type PatternSize = {
     size: string
-    lengthCM?: number
+    lengthCm?: number
 }
 
 export type RequiredYarn = {
     brand: string
     name: string
-    needleSize: string
+    needleSize?: string
     gramsPerSkein: number
     meters: number
     gramsBySize: Record<string, number>
@@ -15,7 +15,7 @@ export type RequiredYarn = {
 export type YarnOption = {
     optionId: string
     description?: string
-    requiredYarns?: RequiredYarn[]
+    requiredYarns: RequiredYarn[]
 }
 
 export type Pattern = {
