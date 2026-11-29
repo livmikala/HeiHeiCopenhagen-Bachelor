@@ -33,16 +33,38 @@ async function findPatterns(yarn: Yarn) {
       return
     }
 
-    const selectedResult = searchResults[0]
+    const fetchedPatterns: Pattern[] = []
 
-    console.log('Valgt søgeresultat:', selectedResult)
+    const filteredResults = searchResults.filter((result: { title: string}) => {
+      const title = result.title.toLowerCase()
 
-    const pattern = await fetchPatternData(selectedResult.url)
+      return !title.includes('sådan') &&
+      !title.includes('guide') &&
+      !title.includes('garngruppe') &&
+      !title.includes('opskrifter til')
+    })
 
-    console.log('Opskrift fra backend:', pattern)
+    console.log('Filtrerede søgeresultater:', filteredResults)
+
+    for (const result of filteredResults) {
+      try {
+        console.log('Undersøger søgeresultatet:', result.title)
+
+        const pattern = await fetchPatternData(result.url)
+
+        fetchedPatterns.push(pattern)
+
+        console.log('Opskrift fra backend:', pattern)
+      } catch (error) {
+        console.warn('Springer søgeresultat over:', result.title, error)
+      }
+    }
+
+
+
     const { minGauge, maxGauge } = parseGauge(yarn.gauge)
 
-    const matchingPatterns = findMatchingPatterns(minGauge, maxGauge, [pattern])
+    const matchingPatterns = findMatchingPatterns(minGauge, maxGauge, fetchedPatterns)
 
     console.log('Mulige opskrifter:', matchingPatterns)
     console.log('Brugerens samlede løbelængde:', yarn.totalMeters)
@@ -76,7 +98,25 @@ async function findPatterns(yarn: Yarn) {
 }
 
 async function searchBravePatterns(yarn: Yarn) {
-  const query = `"strikkeopskrift" "strikkefasthed" "størrelser" sweater`
+  const { minGauge, maxGauge } = parseGauge(yarn.gauge)
+
+  console.log('Minimum strikkefasthed:', minGauge)
+  console.log('Maksimum strikkefasthed:', maxGauge)
+
+  const gaugeValues: number[] = []
+
+  for (let i = minGauge; i <= maxGauge; i++) {
+    gaugeValues.push(i)
+  }
+
+  console.log('Strikkefastheder til søgning:', gaugeValues)
+
+
+  const gaugeQuery = gaugeValues
+  .map(gauge => `"${gauge} masker"`)
+  .join(' OR ')
+
+  const query = `strikkeopskrift sweater (${gaugeQuery}) garn`
 
   console.log('Søgeord sendt til Brave:', query)
 
