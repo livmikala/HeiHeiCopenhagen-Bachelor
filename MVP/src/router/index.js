@@ -14,6 +14,11 @@ const router = createRouter({
       name: 'yarnInventory',
       component: () => import('../views/YarnInventoryView.vue'),
     },
+    {
+      path: '/patternResults',
+      name: 'patternResults',
+      component: () => import('../views/PatternResultsView.vue')
+    }
   ],
 })
 

@@ -1,14 +1,23 @@
 <script setup lang="ts">
+
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+
+const isLoading = ref(false)
+const loadingYarn = ref<Yarn | null>(null)
+const searchError = ref('')
+
+import { usePatternMatch } from '@/composables/usePatternMatch'
+
 import { calculateTotalMeters, getMetersBySize } from '@/utils/yarnCalculations'
 import {
-  matchGauge,
   parseGauge,
   checkYarnMeters,
   findMatchingPatterns,
 } from '@/utils/matchPatterns'
-/* import patterns from '@/data/patternInfo.json' */
+
 import type { Pattern } from '@/types/Pattern'
+
 
 type Yarn = {
   name: string
@@ -24,7 +33,16 @@ type Yarn = {
 
 const savedYarn = ref<Yarn[]>(JSON.parse(localStorage.getItem('savedYarn') || '[]'))
 
+const { patternMatch } = usePatternMatch()
+const router = useRouter()
+
 async function findPatterns(yarn: Yarn) {
+  if (isLoading.value) return
+
+  isLoading.value = true
+  loadingYarn.value = yarn
+  searchError.value = ''
+  patternMatch.value = []
   try {
     const searchResults = await searchBravePatterns(yarn)
 
@@ -45,6 +63,8 @@ async function findPatterns(yarn: Yarn) {
     })
 
     console.log('Filtrerede søgeresultater:', filteredResults)
+  
+
 
     for (const result of filteredResults) {
       try {
@@ -56,8 +76,17 @@ async function findPatterns(yarn: Yarn) {
 
         console.log('Opskrift fra backend:', pattern)
       } catch (error) {
-        console.warn('Springer søgeresultat over:', result.title, error)
+        console.warn('Fejl ved søgning efter opskrifter:', error)
+        searchError.value = 'Der opstod en fejl under søgningen. Prøv igen senere.'
+      } finally {
+        isLoading.value = false
+        loadingYarn.value = null
       }
+    }
+
+    if (filteredResults.length > 0 && fetchedPatterns.length === 0) {
+      searchError.value = 'Der kunne ikke findes tilstrækkelige oplysninger fra de fundne opskrifter. Prøv igen senere eller søg med et andet garn.'
+      return
     }
 
 
@@ -83,6 +112,13 @@ async function findPatterns(yarn: Yarn) {
           const results = requiresMultipleYarns
             ? null
             : checkYarnMeters(metersBySize, yarn.totalMeters)
+            patternMatch.value.push({ 
+              pattern: pattern,
+              optionId: option.optionId,
+              yarnName: requiredYarn.name,
+              requiresMultipleYarns: requiresMultipleYarns,
+              results: results
+            })
           console.log(
             option.description,
             requiredYarn.name,
@@ -92,6 +128,8 @@ async function findPatterns(yarn: Yarn) {
         })
       })
     })
+    console.log('De her oplysninger bliver vist:', patternMatch.value)
+    router.push({ name: 'patternResults' })
   } catch (error) {
     console.error('Fejl ved søgning efter opskrifter:', error)
   }
@@ -181,6 +219,7 @@ function cancelEdit() {
 </script>
 <template>
   <h1>Mit garnlager</h1>
+  <p v-if="searchError" role="alert"> {{ searchError }} </p>
   <div v-for="(yarn, index) in savedYarn" :key="index" class="yarn-card">
     <h3 v-if="editingIndex === index">Rediger garn</h3>
     <h2 v-if="editingIndex !== index">{{ yarn.brand }} {{ yarn.name }} - {{ yarn.color }}</h2>
@@ -238,13 +277,22 @@ function cancelEdit() {
     </p>
 
     <div>
-      <button type="button" @click="findPatterns(yarn)">Find opskrifter</button>
-      <button type="button" @click="editYarn(index)">Rediger</button>
+      <button
+      type="button"
+      @click="findPatterns(yarn)"
+      :disabled="isLoading"
+      >
+    Find opskrifter</button>
+      <button type="button" @click="editYarn(index)" :disabled="isLoading">Rediger</button>
       <button type="button" @click="saveEditedYarn" v-if="editingIndex === index">
         Gem ændringer
       </button>
       <button type="button" @click="cancelEdit" v-if="editingIndex === index">Annuller</button>
-      <button type="button" @click="deleteYarn(index)">Slet</button>
+      <button type="button" @click="deleteYarn(index)" :disabled="isLoading">Slet</button>
+      <p v-if="loadingYarn === yarn" role="status">
+    Vi undersøger, hvilke opskrifter der passer til dit garn. 
+    Det kan tage lidt tid.
+  </p>
     </div>
   </div>
 </template>
