@@ -21,6 +21,9 @@ export function createPatternPrompt(aiInput) {
     - GramsPerSkein must represent the weight per skein.
     - Category must be written in lowercase.
     - Yarn weight must be in grams.
+    - Single yarn amounts in gramsBySize must be numbers.
+    - Preserve yarn amount ranges in gramsBySize as strings using the format "500-550"
+    - Never replace a yarn amount range with a single value
     - Yarn length must be in meters.
     - Match yarn requirements to the correct sizes.
     - Keep alternative yarn combinations separate.

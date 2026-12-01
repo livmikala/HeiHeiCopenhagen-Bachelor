@@ -9,7 +9,7 @@ export type RequiredYarn = {
     needleSize?: string
     gramsPerSkein: number
     meters: number
-    gramsBySize: Record<string, number>
+    gramsBySize: Record<string, number | string>
 }
 
 export type YarnOption = {

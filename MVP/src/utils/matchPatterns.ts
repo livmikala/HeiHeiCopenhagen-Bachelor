@@ -43,14 +43,23 @@ export function checkYarnAmount(
 }
 
 export function checkYarnMeters(
-    metersBySize: { size: string; requiredMeters: number }[],
+    metersBySize: { 
+        size: string; 
+        requiredMeters: number;
+        minRequiredMeters?: number
+    }[],
     availableMeters: number
 ) {
 return metersBySize.map((item) => {
             return {
                 size: item.size,
                 requiredMeters: item.requiredMeters,
-                hasEnough: availableMeters >= item.requiredMeters
+                minRequiredMeters: item.minRequiredMeters,
+                hasEnough: availableMeters >= item.requiredMeters,
+                possiblyEnough:
+                    item.minRequiredMeters !== undefined &&
+                    availableMeters >= item.minRequiredMeters &&
+                    availableMeters < item.requiredMeters
             }
         })
 }

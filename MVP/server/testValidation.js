@@ -1,6 +1,5 @@
 import { validatePatternData } from './utils/patternValidation.js'
 import { normalizePatternData } from './utils/patternNormalization.js'
-import { normalizeClass } from 'vue'
 
 const testPattern = {
     name: 'Testopskrift',
@@ -54,3 +53,23 @@ const normalizedPattern = normalizePatternData(
 
 console.log('Normaliseret opskrift:')
 console.dir(normalizedPattern, { depth: null })
+const testGrams = [
+    500,
+    "500-550",
+    "500–550",
+    "500 - 550",
+    "550-500",
+    "0-500",
+    "500",
+    null
+]
+
+console.log('Test af garnmængder og intervaller:')
+
+for (const grams of testGrams) {
+    const intervalPattern = structuredClone(testPattern)
+
+    intervalPattern.yarnOptions[0].requiredYarns[0].gramsBySize.M = grams
+
+    console.log(JSON.stringify(grams), validatePatternData(intervalPattern))
+}

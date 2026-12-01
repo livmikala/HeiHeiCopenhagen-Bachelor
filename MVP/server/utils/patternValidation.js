@@ -1,3 +1,27 @@
+function validateGrams(grams) {
+  if (typeof grams === 'number') {
+    return Number.isFinite(grams) && grams > 0
+  }
+
+  if (typeof grams === 'string') {
+    const match = grams.trim().match(/^(\d+)\s*[-–]\s*(\d+)$/)
+
+    if (!match) {
+      return false
+    }
+
+    const minGrams = Number(match[1])
+    const maxGrams = Number(match[2])
+
+    return Number.isFinite(minGrams) &&
+    Number.isFinite(maxGrams) &&
+    minGrams > 0 &&
+    maxGrams >= minGrams
+  }
+
+  return false
+}
+
 export function validatePatternData(patternData) {
   if (!patternData || typeof patternData !== 'object' || Array.isArray(patternData)) {
     return false
@@ -48,7 +72,7 @@ export function validatePatternData(patternData) {
       for (const size of patternData.sizes) {
         const grams = yarn.gramsBySize[size.size]
 
-        if (!Number.isFinite(grams) || grams <= 0) {
+        if (!validateGrams(grams)) {
           return false
         }
       }

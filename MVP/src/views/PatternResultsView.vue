@@ -32,10 +32,29 @@ const { patternMatch } = usePatternMatch()
 
     <div v-else-if="match.results">
         <h3>Garnforbrug fordelt på størrelser</h3>
+        <p>
+            Vurderingen er baseret på garnets løbelængde.
+            Det faktiske garnforbrug kan variere.
+        </p>
         <div v-for="result in match.results" :key="result.size">
             <p>
-                {{ result.size }}: {{ result.requiredMeters }} meter
-                - {{ result.hasEnough ? 'Du har nok garn' : 'Du mangler garn' }}
+                {{ result.size }}:
+                <span v-if="result.minRequiredMeters !== undefined">
+                 {{ result.minRequiredMeters }} - {{ result.requiredMeters }} meter   
+                </span> 
+                <span v-else>
+                    {{ result.requiredMeters }} meter
+                </span>
+                -
+                <span v-if="result.hasEnough">
+                    Du har nok garn
+                </span>
+                <span v-else-if="result.possiblyEnough">
+                    Du har muligvis nok garn
+                </span>
+                <span v-else>
+                    Du mangler garn
+                </span>
             </p>
         </div>
     </div>

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -10,14 +9,9 @@ const searchError = ref('')
 import { usePatternMatch } from '@/composables/usePatternMatch'
 
 import { calculateTotalMeters, getMetersBySize } from '@/utils/yarnCalculations'
-import {
-  parseGauge,
-  checkYarnMeters,
-  findMatchingPatterns,
-} from '@/utils/matchPatterns'
+import { parseGauge, checkYarnMeters, findMatchingPatterns } from '@/utils/matchPatterns'
 
 import type { Pattern } from '@/types/Pattern'
-
 
 type Yarn = {
   name: string
@@ -53,18 +47,18 @@ async function findPatterns(yarn: Yarn) {
 
     const fetchedPatterns: Pattern[] = []
 
-    const filteredResults = searchResults.filter((result: { title: string}) => {
+    const filteredResults = searchResults.filter((result: { title: string }) => {
       const title = result.title.toLowerCase()
 
-      return !title.includes('sådan') &&
-      !title.includes('guide') &&
-      !title.includes('garngruppe') &&
-      !title.includes('opskrifter til')
+      return (
+        !title.includes('sådan') &&
+        !title.includes('guide') &&
+        !title.includes('garngruppe') &&
+        !title.includes('opskrifter til')
+      )
     })
 
     console.log('Filtrerede søgeresultater:', filteredResults)
-  
-
 
     for (const result of filteredResults) {
       try {
@@ -77,19 +71,14 @@ async function findPatterns(yarn: Yarn) {
         console.log('Opskrift fra backend:', pattern)
       } catch (error) {
         console.warn('Fejl ved søgning efter opskrifter:', error)
-        searchError.value = 'Der opstod en fejl under søgningen. Prøv igen senere.'
-      } finally {
-        isLoading.value = false
-        loadingYarn.value = null
       }
     }
 
     if (filteredResults.length > 0 && fetchedPatterns.length === 0) {
-      searchError.value = 'Der kunne ikke findes tilstrækkelige oplysninger fra de fundne opskrifter. Prøv igen senere eller søg med et andet garn.'
+      searchError.value =
+        'Der kunne ikke findes tilstrækkelige oplysninger fra de fundne opskrifter. Prøv igen senere eller søg med et andet garn.'
       return
     }
-
-
 
     const { minGauge, maxGauge } = parseGauge(yarn.gauge)
 
@@ -104,7 +93,7 @@ async function findPatterns(yarn: Yarn) {
         const requiresMultipleYarns = option.requiredYarns.length > 1
         option.requiredYarns.forEach((requiredYarn) => {
           const metersBySize = getMetersBySize(
-            requiredYarn.gramsBySize as Record<string, number>,
+            requiredYarn.gramsBySize,
             requiredYarn.gramsPerSkein,
             requiredYarn.meters,
           )
@@ -112,13 +101,13 @@ async function findPatterns(yarn: Yarn) {
           const results = requiresMultipleYarns
             ? null
             : checkYarnMeters(metersBySize, yarn.totalMeters)
-            patternMatch.value.push({ 
-              pattern: pattern,
-              optionId: option.optionId,
-              yarnName: requiredYarn.name,
-              requiresMultipleYarns: requiresMultipleYarns,
-              results: results
-            })
+          patternMatch.value.push({
+            pattern: pattern,
+            optionId: option.optionId,
+            yarnName: requiredYarn.name,
+            requiresMultipleYarns: requiresMultipleYarns,
+            results: results,
+          })
           console.log(
             option.description,
             requiredYarn.name,
@@ -132,6 +121,10 @@ async function findPatterns(yarn: Yarn) {
     router.push({ name: 'patternResults' })
   } catch (error) {
     console.error('Fejl ved søgning efter opskrifter:', error)
+    searchError.value = 'Der opstod en fejl under søgningen. Prøv igen senere.'
+  } finally {
+    isLoading.value = false
+    loadingYarn.value = null
   }
 }
 
@@ -149,13 +142,12 @@ async function searchBravePatterns(yarn: Yarn) {
 
   console.log('Strikkefastheder til søgning:', gaugeValues)
 
-
   const gaugeQuery = gaugeValues
-  .map(gauge => `"${gauge} masker"`)
+  .map((gauge) => `"${gauge} masker" OR "${gauge} m"`)
   .join(' OR ')
 
-  const query = `strikkeopskrift sweater (${gaugeQuery}) garn`
-
+  // const query = `strikkeopskrift sweater (${gaugeQuery}) garn`
+  const query = `(site:myfavouritethings-knitwear.com OR site:knittingforolive.dk OR site:anneventzel.com) strikkefasthed dansk (${gaugeQuery})`
   console.log('Søgeord sendt til Brave:', query)
 
   const response = await fetch(`/api/search-patterns?q=${encodeURIComponent(query)}`)
@@ -219,7 +211,7 @@ function cancelEdit() {
 </script>
 <template>
   <h1>Mit garnlager</h1>
-  <p v-if="searchError" role="alert"> {{ searchError }} </p>
+  <p v-if="searchError" role="alert">{{ searchError }}</p>
   <div v-for="(yarn, index) in savedYarn" :key="index" class="yarn-card">
     <h3 v-if="editingIndex === index">Rediger garn</h3>
     <h2 v-if="editingIndex !== index">{{ yarn.brand }} {{ yarn.name }} - {{ yarn.color }}</h2>
@@ -277,12 +269,9 @@ function cancelEdit() {
     </p>
 
     <div>
-      <button
-      type="button"
-      @click="findPatterns(yarn)"
-      :disabled="isLoading"
-      >
-    Find opskrifter</button>
+      <button type="button" @click="findPatterns(yarn)" :disabled="isLoading">
+        Find opskrifter
+      </button>
       <button type="button" @click="editYarn(index)" :disabled="isLoading">Rediger</button>
       <button type="button" @click="saveEditedYarn" v-if="editingIndex === index">
         Gem ændringer
@@ -290,9 +279,8 @@ function cancelEdit() {
       <button type="button" @click="cancelEdit" v-if="editingIndex === index">Annuller</button>
       <button type="button" @click="deleteYarn(index)" :disabled="isLoading">Slet</button>
       <p v-if="loadingYarn === yarn" role="status">
-    Vi undersøger, hvilke opskrifter der passer til dit garn. 
-    Det kan tage lidt tid.
-  </p>
+        Vi undersøger, hvilke opskrifter der passer til dit garn. Det kan tage lidt tid.
+      </p>
     </div>
   </div>
 </template>

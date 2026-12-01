@@ -3,7 +3,9 @@ import type { Pattern } from "./Pattern";
 export type SizeMatch = {
     size: string
     requiredMeters: number
+    minRequiredMeters?: number
     hasEnough: boolean
+    possiblyEnough: boolean
 }
 
 export type PatternMatch = {
