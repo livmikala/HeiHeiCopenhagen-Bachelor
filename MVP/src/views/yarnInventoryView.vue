@@ -12,6 +12,7 @@ import { calculateTotalMeters, getMetersBySize } from '@/utils/yarnCalculations'
 import { parseGauge, checkYarnMeters, findMatchingPatterns } from '@/utils/matchPatterns'
 
 import type { Pattern } from '@/types/Pattern'
+import type { YarnOptionMatch } from '@/types/PatternMatch'
 
 type Yarn = {
   name: string
@@ -89,32 +90,38 @@ async function findPatterns(yarn: Yarn) {
     console.log('Brugerens valgte garn:', yarn.brand, yarn.name)
 
     matchingPatterns.forEach((pattern) => {
+      const options: YarnOptionMatch[] = []
+
       pattern.yarnOptions.forEach((option) => {
         const requiresMultipleYarns = option.requiredYarns.length > 1
-        option.requiredYarns.forEach((requiredYarn) => {
-          const metersBySize = getMetersBySize(
-            requiredYarn.gramsBySize,
-            requiredYarn.gramsPerSkein,
-            requiredYarn.meters,
-          )
 
-          const results = requiresMultipleYarns
-            ? null
-            : checkYarnMeters(metersBySize, yarn.totalMeters)
-          patternMatch.value.push({
-            pattern: pattern,
-            optionId: option.optionId,
-            yarnName: requiredYarn.name,
-            requiresMultipleYarns: requiresMultipleYarns,
-            results: results,
-          })
-          console.log(
-            option.description,
-            requiredYarn.name,
-            results,
-            option.requiredYarns.length > 1 ? 'Kræver flere garntyper' : 'Kræver én garntype',
-          )
+        const yarnNames = option.requiredYarns.map((requiredYarn) => requiredYarn.name)
+
+        const requiredYarn = option.requiredYarns[0]
+
+        if (!requiredYarn) return
+
+        const results = requiresMultipleYarns
+          ? null
+          : checkYarnMeters(
+              getMetersBySize(
+                requiredYarn.gramsBySize,
+                requiredYarn.gramsPerSkein,
+                requiredYarn.meters,
+              ),
+              yarn.totalMeters,
+            )
+        options.push({
+          optionId: option.optionId,
+          yarnNames: yarnNames,
+          requiresMultipleYarns: requiresMultipleYarns,
+          results: results,
         })
+      })
+
+      patternMatch.value.push({
+        pattern: pattern,
+        options: options,
       })
     })
     console.log('De her oplysninger bliver vist:', patternMatch.value)
@@ -142,9 +149,7 @@ async function searchBravePatterns(yarn: Yarn) {
 
   console.log('Strikkefastheder til søgning:', gaugeValues)
 
-  const gaugeQuery = gaugeValues
-  .map((gauge) => `"${gauge} masker" OR "${gauge} m"`)
-  .join(' OR ')
+  const gaugeQuery = gaugeValues.map((gauge) => `"${gauge} masker" OR "${gauge} m"`).join(' OR ')
 
   // const query = `strikkeopskrift sweater (${gaugeQuery}) garn`
   const query = `(site:myfavouritethings-knitwear.com OR site:knittingforolive.dk OR site:anneventzel.com) strikkefasthed dansk (${gaugeQuery})`
