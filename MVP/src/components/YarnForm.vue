@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { calculateTotalMeters } from '@/utils/yarnCalculations'
+import { usePatternSearch } from '@/composables/usePatternSearch'
+import type { Yarn } from '@/types/Yarn'
+
+const { findPatterns, isLoading, searchError } = usePatternSearch()
 
 const yarnForm = ref<HTMLFormElement | null>(null)
 const yarnName = ref('')
@@ -27,8 +31,29 @@ const totalMeters = computed(() => {
   return calculateTotalMeters(grams, gramsPerSkein, meters)
 })
 
-function findPatterns() {
-  console.log('Brugeren vil finde opskrifter')
+function submitSearch() {
+  if (
+    yarnGrams.value === null ||
+    yarnMeters.value === null ||
+    yarnGramsPerSkein.value === null ||
+    totalMeters.value <= 0
+  ) {
+    return
+  }
+
+  const yarn: Yarn = {
+    name: yarnName.value,
+    brand: yarnBrand.value,
+    grams: yarnGrams.value,
+    meters: yarnMeters.value,
+    gramsPerSkein: yarnGramsPerSkein.value,
+    color: yarnColor.value,
+    gauge: yarnGauge.value,
+    needleSize: yarnNeedleSize.value,
+    totalMeters: totalMeters.value
+  }
+
+  findPatterns(yarn)
 }
 function saveYarn() {
     if (yarnForm.value === null) {
@@ -60,7 +85,7 @@ function saveYarn() {
 </script>
 <template>
   <h2>Tilføj garn til dit garnlager</h2>
-  <form ref="yarnForm" @submit.prevent="findPatterns">
+  <form ref="yarnForm" @submit.prevent="submitSearch">
     <div>
       <label for="yarnName">Garnets navn:</label>
       <input type="text" id="yarnName" v-model="yarnName" placeholder="f.eks. Arwetta" />
@@ -129,7 +154,14 @@ function saveYarn() {
       />
     </div>
     <p>Du har i alt {{ totalMeters }} meter garn</p>
-    <button type="submit">Find opskrifter</button>
-    <button type="button" @click="saveYarn">Gem i garnlager</button>
+    <button type="submit" :disabled="isLoading">Find opskrifter</button>
+    <button type="button" @click="saveYarn" :disabled="isLoading">Gem i garnlager</button>
+    <p v-if="isLoading" role="status">
+      Vi undersøger, hvilke opskrifter der passer til dit garn.
+      Det kan tage lidt tid.
+    </p>
+    <p v-if="searchError" role="alert">
+      {{ searchError }}
+    </p>
   </form>
 </template>
