@@ -1,11 +1,29 @@
 import express from 'express'
 import 'dotenv/config'
+import { rateLimit } from 'express-rate-limit'
 import { createPatternPrompt, extractPatternData } from './services/aiService.js'
 import { validatePatternData } from './utils/patternValidation.js'
 import { normalizePatternData } from './utils/patternNormalization.js'
 
 const app = express()
 const PORT = 3000
+const allowedDomains = [
+  'myfavouritethings-knitwear.com',
+  'knittingforolive.dk',
+  'anneventzel.com'
+]
+
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    error: 'For mange forespørgelser. Prøv igen senere'
+  }
+})
+
+app.use('/api', apiLimiter)
 
 console.log('Brave API-nøgle fundet:', Boolean(process.env.BRAVE_API_KEY))
 console.log('OpenAI API-nøgle fundet:', Boolean(process.env.OPENAI_API_KEY))
@@ -16,6 +34,15 @@ app.get('/api/test', (req, res) => {
 
 app.get('/api/search-patterns', async (req, res) => {
   const query = req.query.q
+  if (
+    typeof query !== 'string' ||
+    query.trim().length === 0 ||
+    query.length > 2000
+  ) {
+    return res.status(400).json({
+      error: 'Ugyldig søgeparameter'
+    })
+  }
   console.log('Express modtager søgningen:', query)
   try {
     const url = new URL('https://api.search.brave.com/res/v1/web/search')
@@ -51,7 +78,43 @@ app.get('/api/test-pattern-page', async (req, res) => {
   try {
     const url = req.query.url
 
-    const response = await fetch(url)
+    if (typeof url !== 'string') {
+      return res.status(400).json({
+        error: 'Ugyldig URL'
+      })
+    }
+
+    let parsedURL
+
+    try {
+      parsedURL = new URL(url)
+    } catch {
+      return res.status(400).json({
+        error: 'Ugyldig URL'
+      })
+    }
+
+    const hostname = parsedURL.hostname.replace(/^www\./, '')
+
+    if (
+      parsedURL.protocol !== 'https:' ||
+      !allowedDomains.includes(hostname) ||
+      parsedURL.username ||
+      parsedURL.password ||
+      parsedURL.port
+    ) {
+      return res.status(403).json({
+        error: 'URL er ikke tilladt'
+      })
+    }
+
+    const response = await fetch(parsedURL, {
+      redirect: 'error'
+    })
+
+    if (!response.ok) {
+      throw new Error(`HTTP-fejl: ${response.status}`)
+    }
 
     console.log('Opskriftssidens status:', response.status)
 
