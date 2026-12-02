@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { calculateTotalMeters } from '@/utils/yarnCalculations'
+import { validateGauge } from '@/utils/yarnValidation'
 import { usePatternSearch } from '@/composables/usePatternSearch'
 import type { Yarn } from '@/types/Yarn'
 
@@ -15,6 +16,7 @@ const yarnGramsPerSkein = ref<number | null>(null)
 const yarnColor = ref('')
 const yarnGauge = ref('')
 const yarnNeedleSize = ref('')
+const validationError = ref('')
 
 const totalMeters = computed(() => {
     const grams = yarnGrams.value
@@ -31,14 +33,29 @@ const totalMeters = computed(() => {
   return calculateTotalMeters(grams, gramsPerSkein, meters)
 })
 
-function submitSearch() {
+function createYarn(): Yarn | null {
+  validationError.value = ''
+  if(!yarnForm.value?.reportValidity()){
+    return null
+  } 
+  if (!validateGauge(yarnGauge.value)) {
+    validationError.value = 'Indtast en gyldig strikkefasthed, f.eks. 28 eller 28-30'
+    return null
+  }
   if (
-    yarnGrams.value === null ||
-    yarnMeters.value === null ||
-    yarnGramsPerSkein.value === null ||
-    totalMeters.value <= 0
+    typeof yarnGrams.value !== 'number' ||
+    typeof yarnMeters.value !== 'number' ||
+    typeof yarnGramsPerSkein.value !== 'number' ||
+    !Number.isInteger(yarnGrams.value) ||
+    !Number.isInteger(yarnMeters.value) ||
+    !Number.isInteger(yarnGramsPerSkein.value) ||
+    totalMeters.value <= 0 ||
+    yarnGrams.value <= 0 ||
+    yarnMeters.value <= 0 ||
+    yarnGramsPerSkein.value <= 0
   ) {
-    return
+    validationError.value = 'Indtast gyldige, positive garnmængder.'
+    return null
   }
 
   const yarn: Yarn = {
@@ -53,34 +70,30 @@ function submitSearch() {
     totalMeters: totalMeters.value
   }
 
-  findPatterns(yarn)
+  return yarn
 }
-function saveYarn() {
-    if (yarnForm.value === null) {
-        return
-    }
-  
-    if (!yarnForm.value.reportValidity()) {
+
+function submitSearch() {
+  const yarn = createYarn()
+
+  if (!yarn) {
     return
   }
-  const yarn = {
-    name: yarnName.value,
-    brand: yarnBrand.value,
-    grams: yarnGrams.value,
-    meters: yarnMeters.value,
-    gramsPerSkein: yarnGramsPerSkein.value,
-    color: yarnColor.value,
-    gauge: yarnGauge.value,
-    needleSize: yarnNeedleSize.value,
-    totalMeters: totalMeters.value,
-  }
-  console.log(yarn)
 
-  const yarnInvertory = JSON.parse(localStorage.getItem('savedYarn') || '[]' ) 
+  findPatterns(yarn)
+}
 
-  yarnInvertory.push(yarn)
+function saveYarn() {
+ const yarn = createYarn()
+ if (!yarn) {
+  return
+ }
 
-  localStorage.setItem('savedYarn', JSON.stringify(yarnInvertory))
+  const yarnInventory = JSON.parse(localStorage.getItem('savedYarn') || '[]' ) 
+
+  yarnInventory.push(yarn)
+
+  localStorage.setItem('savedYarn', JSON.stringify(yarnInventory))
 }
 </script>
 <template>
@@ -100,7 +113,7 @@ function saveYarn() {
         type="number"
         id="yarnGrams"
         v-model.number="yarnGrams"
-        min="0"
+        min="1"
         step="1"
         placeholder="f.eks. 150"
         required
@@ -112,7 +125,7 @@ function saveYarn() {
         type="number"
         id="yarnMeters"
         v-model.number="yarnMeters"
-        min="0"
+        min="1"
         step="1"
         placeholder="f.eks. 210"
         required
@@ -124,7 +137,7 @@ function saveYarn() {
         type="number"
         id="yarnGramsPerSkein"
         v-model.number="yarnGramsPerSkein"
-        min="0"
+        min="1"
         step="1"
         placeholder="f.eks. 50"
         required
@@ -141,6 +154,8 @@ function saveYarn() {
         id="yarnGauge"
         v-model="yarnGauge"
         placeholder="f.eks. 28 eller 28-30"
+        pattern="[0-9]{1,2}(-[0-9]{1,2})?"
+        title="Indtast en strikkefasthed som f.eks. 28 eller 28-30"
         required
       />
     </div>
@@ -159,6 +174,9 @@ function saveYarn() {
     <p v-if="isLoading" role="status">
       Vi undersøger, hvilke opskrifter der passer til dit garn.
       Det kan tage lidt tid.
+    </p>
+    <p v-if="validationError" role="alert">
+      {{ validationError }}
     </p>
     <p v-if="searchError" role="alert">
       {{ searchError }}

@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { usePatternSearch } from '@/composables/usePatternSearch'
 import { calculateTotalMeters } from '@/utils/yarnCalculations'
+import { validateGauge } from '@/utils/yarnValidation'
 import type { Yarn } from '@/types/Yarn'
 
 const savedYarn = ref<Yarn[]>(JSON.parse(localStorage.getItem('savedYarn') || '[]'))
@@ -10,6 +11,7 @@ const { findPatterns, isLoading, loadingYarn, searchError } = usePatternSearch()
 
 const editingIndex = ref<number | null>(null)
 const editingYarn = ref<Yarn | null>(null)
+const validationError = ref('')
 
 function deleteYarn(index: number) {
   if (!window.confirm('Er du sikker på, at du vil slette dette garn?')) return
@@ -19,11 +21,34 @@ function deleteYarn(index: number) {
 }
 
 function editYarn(index: number) {
+  validationError.value = ''
   editingIndex.value = index
   editingYarn.value = { ...savedYarn.value[index]! }
 }
 function saveEditedYarn() {
   if (editingIndex.value === null || editingYarn.value === null) return
+
+  validationError.value = ''
+
+  if (!validateGauge(editingYarn.value.gauge)) {
+    validationError.value = 'Indtast en gyldig strikkefasthed, f.eks. 28 eller 28-30'
+    return
+  }
+
+  const { grams, meters, gramsPerSkein } = editingYarn.value
+
+  if (
+    !Number.isInteger(grams) ||
+    !Number.isInteger(meters) ||
+    !Number.isInteger(gramsPerSkein) ||
+    grams <= 0 ||
+    meters <= 0 ||
+    gramsPerSkein <= 0
+  ) {
+    validationError.value = 'Indtast gyldige, positive garnmængder'
+    return
+  }
+
   editingYarn.value.totalMeters = calculateTotalMeters(
     editingYarn.value.grams,
     editingYarn.value.gramsPerSkein,
@@ -39,6 +64,7 @@ function saveEditedYarn() {
 }
 
 function cancelEdit() {
+  validationError.value = ''
   editingIndex.value = null
   editingYarn.value = null
 }
@@ -112,6 +138,9 @@ function cancelEdit() {
       </button>
       <button type="button" @click="cancelEdit" v-if="editingIndex === index">Annuller</button>
       <button type="button" @click="deleteYarn(index)" :disabled="isLoading">Slet</button>
+      <p v-if="editingIndex === index && validationError" role="alert">
+        {{ validationError }}
+      </p>
       <p v-if="loadingYarn === yarn" role="status">
         Vi undersøger, hvilke opskrifter der passer til dit garn. Det kan tage lidt tid.
       </p>

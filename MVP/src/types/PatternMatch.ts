@@ -8,10 +8,14 @@ export type SizeMatch = {
     possiblyEnough: boolean
 }
 
-export type PatternMatch = {
-    pattern: Pattern
+export type YarnOptionMatch = {
     optionId: string
-    yarnName: string
+    yarnNames: string[]
     requiresMultipleYarns: boolean
     results: SizeMatch[] | null
+}
+
+export type PatternMatch = {
+    pattern: Pattern
+    options: YarnOptionMatch[]
 }
