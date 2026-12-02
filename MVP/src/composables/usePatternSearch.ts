@@ -15,7 +15,7 @@ export function usePatternSearch() {
   const loadingYarn = ref<Yarn | null>(null)
   const searchError = ref('')
 
-  const { patternMatch } = usePatternMatch()
+  const { patternMatch, searchedYarn } = usePatternMatch()
   const router = useRouter()
 
   async function findPatterns(yarn: Yarn) {
@@ -112,6 +112,7 @@ export function usePatternSearch() {
         })
       })
       console.log('De her oplysninger bliver vist:', patternMatch.value)
+      searchedYarn.value = { ...yarn }
       router.push({ name: 'patternResults' })
     } catch (error) {
       console.error('Fejl ved søgning efter opskrifter:', error)

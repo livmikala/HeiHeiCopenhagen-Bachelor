@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import { usePatternSearch } from '@/composables/usePatternSearch'
 import { calculateTotalMeters } from '@/utils/yarnCalculations'
 import { validateGauge } from '@/utils/yarnValidation'
@@ -141,9 +142,7 @@ function cancelEdit() {
       <p v-if="editingIndex === index && validationError" role="alert">
         {{ validationError }}
       </p>
-      <p v-if="loadingYarn === yarn" role="status">
-        Vi undersøger, hvilke opskrifter der passer til dit garn. Det kan tage lidt tid.
-      </p>
+      <LoadingSpinner v-if="loadingYarn === yarn" />
     </div>
   </div>
 </template>

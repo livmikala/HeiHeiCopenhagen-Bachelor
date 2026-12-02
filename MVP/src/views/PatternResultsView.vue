@@ -1,13 +1,25 @@
 <script setup lang="ts">
 import { usePatternMatch } from '@/composables/usePatternMatch';
 
-const { patternMatch } = usePatternMatch()
+const { patternMatch, searchedYarn } = usePatternMatch()
 
 
 </script>
 <template>
     <h1>Opskrifter til dit garn</h1>
     <p>Forslag baseret på dine garnoplysninger</p>
+    <div v-if="searchedYarn" class="searched-yarn">
+        <h2>Du har søgt med</h2>
+        <p>
+            {{ searchedYarn.brand }}
+            {{ searchedYarn.name }}
+            {{ searchedYarn.color }}
+        </p>
+        <p>Garnmængde: {{ searchedYarn.grams }} gram</p>
+        <p>Samlet løbelængde: {{ searchedYarn.totalMeters }} meter</p>
+        <p>Strikkefasthed: {{ searchedYarn.gauge }} m/10 cm</p>
+
+    </div>
     <div v-if="patternMatch.length === 0">
         <p>Der er ingen opskriftsforslag at vise.</p>
         <p>Prøv at søge igen eller tilpas dine garnoplysninger</p>
@@ -27,12 +39,12 @@ class="pattern-card">
     Vurderingen er baseret på garnets løbelængde.
     Det faktiske garnforbrug kan variere.
 </p>
-<div
+<details
 v-for="option in match.options"
 :key="option.optionId"
 class="yarn-option"
 >
-<h3>{{ option.yarnNames.join(' + ') }}</h3>
+<summary>{{ option.yarnNames.join(' + ') }}</summary>
 <div v-if="option.requiresMultipleYarns">
     <p>Denne garnkombination kræver flere garner.</p>
     <p>Garnmængden er derfor ikke vurderet.</p>
@@ -61,7 +73,7 @@ class="yarn-option"
         </p>
     </div>
 </div>
-</div>
+</details>
 <a 
 :href="match.pattern.url"
 target="_blank"
@@ -71,3 +83,19 @@ Se opskrift
 </a>
 </div>
 </template>
+<style scoped>
+.yarn-option {
+    margin: 12px 0;
+}
+
+.yarn-option summary {
+    cursor: pointer;
+    font-weight: bold;
+}
+.searched-yarn {
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    padding: 16px;
+    margin-bottom: 24px;
+}
+</style>

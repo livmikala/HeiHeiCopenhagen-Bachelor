@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue'
 import { calculateTotalMeters } from '@/utils/yarnCalculations'
 import { validateGauge } from '@/utils/yarnValidation'
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import { usePatternSearch } from '@/composables/usePatternSearch'
 import type { Yarn } from '@/types/Yarn'
 
@@ -17,6 +18,7 @@ const yarnColor = ref('')
 const yarnGauge = ref('')
 const yarnNeedleSize = ref('')
 const validationError = ref('')
+const saveSucces = ref('')
 
 const totalMeters = computed(() => {
     const grams = yarnGrams.value
@@ -34,6 +36,7 @@ const totalMeters = computed(() => {
 })
 
 function createYarn(): Yarn | null {
+  saveSucces.value = ''
   validationError.value = ''
   if(!yarnForm.value?.reportValidity()){
     return null
@@ -94,6 +97,7 @@ function saveYarn() {
   yarnInventory.push(yarn)
 
   localStorage.setItem('savedYarn', JSON.stringify(yarnInventory))
+  saveSucces.value = 'Dit garn er nu gemt i garnlageret'
 }
 </script>
 <template>
@@ -171,10 +175,10 @@ function saveYarn() {
     <p>Du har i alt {{ totalMeters }} meter garn</p>
     <button type="submit" :disabled="isLoading">Find opskrifter</button>
     <button type="button" @click="saveYarn" :disabled="isLoading">Gem i garnlager</button>
-    <p v-if="isLoading" role="status">
-      Vi undersøger, hvilke opskrifter der passer til dit garn.
-      Det kan tage lidt tid.
+    <p v-if="saveSucces" role="status" class="save-success">
+      {{ saveSucces }}
     </p>
+    <LoadingSpinner v-if="isLoading" />
     <p v-if="validationError" role="alert">
       {{ validationError }}
     </p>
