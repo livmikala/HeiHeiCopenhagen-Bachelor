@@ -52,7 +52,7 @@ export function usePatternSearch() {
         try {
           console.log('Undersøger søgeresultatet:', result.title)
 
-          const pattern = await fetchPatternData(result.url)
+          const pattern = await fetchPatternData(result.url, yarn.gauge)
 
           fetchedPatterns.push(pattern)
 
@@ -156,8 +156,8 @@ export function usePatternSearch() {
     return results
   }
 
-  async function fetchPatternData(url: string): Promise<Pattern> {
-    const response = await fetch(`/api/test-pattern-page?url=${encodeURIComponent(url)}`)
+  async function fetchPatternData(url: string, gauge: string): Promise<Pattern> {
+    const response = await fetch(`/api/test-pattern-page?url=${encodeURIComponent(url)}&gauge=${encodeURIComponent(gauge)}`)
 
     if (!response.ok) {
       throw new Error('Kunne ikke hente opskriftsdata')

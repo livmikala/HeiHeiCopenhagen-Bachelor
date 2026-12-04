@@ -103,11 +103,22 @@ app.get('/api/search-patterns', async (req, res) => {
 app.get('/api/test-pattern-page', async (req, res) => {
   try {
     const url = req.query.url
+    const gauge = req.query.gauge
 
     if (typeof url !== 'string') {
       return res.status(400).json({
         error: 'Ugyldig URL'
       })
+    }
+
+    if (typeof gauge !== 'string' || !/^[0-9]{1,2}(-[0-9]{1,2})?$/.test(gauge)) {
+      return res.status(400).json({ error: 'Ugyldig strikkefasthed'})
+    }
+
+    const [minGauge, maxGauge = minGauge] = gauge.split('-').map(Number)
+
+    if (minGauge <= 0 || maxGauge < minGauge) {
+      return res.status(400).json({ error: 'Ugyldigt strikkefasthedsinterval' })
     }
 
     let parsedURL
@@ -169,7 +180,7 @@ app.get('/api/test-pattern-page', async (req, res) => {
       : `${pageTitle}\n${metaText}\n${aiTekst}`
     debugLog('AI input:', aiInput)
 
-    const prompt = createPatternPrompt(aiInput)
+    const prompt = createPatternPrompt(aiInput, minGauge, maxGauge)
     debugLog('AI-prompt:', prompt)
 
     const aiData = await extractPatternData(prompt)
