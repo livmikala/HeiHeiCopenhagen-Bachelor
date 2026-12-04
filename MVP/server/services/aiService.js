@@ -77,7 +77,16 @@ export function createPatternPrompt(aiInput) {
     `
 }
 
+let aiRequestCount = 0
+const MAX_AI_REQUEST = 100
+
 export async function extractPatternData(prompt) {
+    if (aiRequestCount >= MAX_AI_REQUEST) {
+        throw new Error('Grænsen for OpenAI-kald er nået')
+    }
+
+    aiRequestCount++
+
     const url = "https://api.openai.com/v1/responses"
     
     const aiResponse = await fetch(url, {
@@ -89,6 +98,7 @@ export async function extractPatternData(prompt) {
         body: JSON.stringify({
             model: 'gpt-5-mini',
             input: prompt,
+            max_output_tokens: 8000,
             store: false
         })
     })

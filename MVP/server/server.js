@@ -4,9 +4,23 @@ import { rateLimit } from 'express-rate-limit'
 import { createPatternPrompt, extractPatternData } from './services/aiService.js'
 import { validatePatternData } from './utils/patternValidation.js'
 import { normalizePatternData } from './utils/patternNormalization.js'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const app = express()
-const PORT = 3000
+const PORT = process.env.PORT || 3000
+const isProduction = process.env.NODE_ENV === 'production'
+
+function debugLog(...args) {
+  if(!isProduction) {
+    console.log(...args)
+  }
+}
+
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
+const distPath = path.resolve(__dirname, '../dist')
+
 const allowedDomains = [
   'myfavouritethings-knitwear.com',
   'knittingforolive.dk',
@@ -32,6 +46,9 @@ app.get('/api/test', (req, res) => {
   res.json({ message: 'Hej fra HeiHeiCopenhagen backend' })
 })
 
+let braveRequestCount = 0
+const MAX_BRAVE_REQUEST = 50
+
 app.get('/api/search-patterns', async (req, res) => {
   const query = req.query.q
   if (
@@ -43,7 +60,16 @@ app.get('/api/search-patterns', async (req, res) => {
       error: 'Ugyldig søgeparameter'
     })
   }
-  console.log('Express modtager søgningen:', query)
+
+  if (braveRequestCount >= MAX_BRAVE_REQUEST) {
+    return res.status(429).json({
+      error: 'Grænsen for Brave-kald er nået'
+    })
+  }
+
+  braveRequestCount++
+
+  debugLog('Express modtager søgningen:', query)
   try {
     const url = new URL('https://api.search.brave.com/res/v1/web/search')
     url.searchParams.set('q', query)
@@ -116,23 +142,23 @@ app.get('/api/test-pattern-page', async (req, res) => {
       throw new Error(`HTTP-fejl: ${response.status}`)
     }
 
-    console.log('Opskriftssidens status:', response.status)
+    debugLog('Opskriftssidens status:', response.status)
 
     const html = await response.text()
 
-    console.log('HTML hentet:', html.length, 'tegn')
-    console.log('Indeholder strikkefasthed:', html.toLowerCase().includes('strikkefasthed'))
+    debugLog('HTML hentet:', html.length, 'tegn')
+    debugLog('Indeholder strikkefasthed:', html.toLowerCase().includes('strikkefasthed'))
 
     const position = html.toLowerCase().indexOf('strikkefasthed')
 
     const tekst = html.slice(position, position + 500)
-    console.log('Tekst omkring strikkefasthed:', tekst)
+    debugLog('Tekst omkring strikkefasthed:', tekst)
 
     const aiTekst = html.slice(Math.max(0, position - 2000), position + 2000)
-    console.log('Tekst til AI:', aiTekst)
+    debugLog('Tekst til AI:', aiTekst)
 
     const metaDescription = html.match(/<meta property="og:description" content="([^"]*)"/i)
-    console.log('Meta description:', metaDescription?.[1])
+    debugLog('Meta description:', metaDescription?.[1])
 
     const metaText = metaDescription?.[1] || ''
 
@@ -141,10 +167,10 @@ app.get('/api/test-pattern-page', async (req, res) => {
     const aiInput = metaText.toLowerCase().includes('strikkefasthed')
       ? `${pageTitle}\n${metaText}`
       : `${pageTitle}\n${metaText}\n${aiTekst}`
-    console.log('AI input:', aiInput)
+    debugLog('AI input:', aiInput)
 
     const prompt = createPatternPrompt(aiInput)
-    console.log('AI-prompt:', prompt)
+    debugLog('AI-prompt:', prompt)
 
     const aiData = await extractPatternData(prompt)
     const message = aiData.output.find((item) => item.type === 'message')
@@ -155,31 +181,45 @@ app.get('/api/test-pattern-page', async (req, res) => {
     }
 
     const patternData = JSON.parse(aiText)
-    console.log('AI-data inden validering:')
+    debugLog('AI-data inden validering:')
+    if (!isProduction) {
     console.dir(patternData, { depth: null })
+    }
     if (!validatePatternData(patternData)) {
       throw new Error('Opskriften indeholder ugyldige eller manglende data')
     }
 
-    console.log('Validering af opskriftsdata: Godkendt')
+    debugLog('Validering af opskriftsdata: Godkendt')
 
     const normalizedPattern = normalizePatternData(patternData, url)
 
-    console.log('Normaliseret opskrift:')
+    debugLog('Normaliseret opskrift:')
+    if (!isProduction) {
     console.dir(normalizedPattern, { depth: null })
+    }
 
     console.log('Tokenforbrug:', aiData.usage)
 
     const match =
       tekst.match(/10\s*cm\s*=\s*(\d+)\s*masker/i) ||
       tekst.match(/strikkefasthed:\s*(\d+)\s*masker/i)
-    console.log('Fundet antal masker:', match?.[1] ?? 'Ikke fundet')
+    debugLog('Fundet antal masker:', match?.[1] ?? 'Ikke fundet')
 
     res.json(normalizedPattern)
   } catch (error) {
-    console.log('Fejl ved hentning af opskriftssiden:', error)
+    console.error('Fejl ved hentning af opskriftssiden:', error)
     res.status(500).json({ error: 'Kunne ikke hente opskriftssiden' })
   }
+})
+
+app.use(express.static(distPath))
+
+app.get('/{*splat}', (req, res) => {
+  if (req.path === '/api' || req.path.startsWith('/api/')) {
+    return res.status(404).json({ error: 'API-endpoint findes ikke' })
+  }
+
+  res.sendFile(path.join(distPath, 'index.html'))
 })
 
 app.listen(PORT, () => {
