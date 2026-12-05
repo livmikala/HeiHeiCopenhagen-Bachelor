@@ -9,13 +9,15 @@ import { parseGauge, checkYarnMeters, findMatchingPatterns } from '@/utils/match
 import type { Yarn } from '@/types/Yarn'
 import type { Pattern } from '@/types/Pattern'
 import type { YarnOptionMatch } from '@/types/PatternMatch'
-
-export function usePatternSearch() {
-  const isLoading = ref(false)
+import type { SearchResults } from '@/types/SearchResults'
+const isLoading = ref(false)
   const loadingYarn = ref<Yarn | null>(null)
   const searchError = ref('')
 
-  const { patternMatch, searchedYarn } = usePatternMatch()
+export function usePatternSearch() {
+  
+
+  const { patternMatch, searchedYarn, remainingSearchResults } = usePatternMatch()
   const router = useRouter()
 
   async function findPatterns(yarn: Yarn) {
@@ -25,6 +27,7 @@ export function usePatternSearch() {
     loadingYarn.value = yarn
     searchError.value = ''
     patternMatch.value = []
+    remainingSearchResults.value = []
     try {
       const searchResults = await searchBravePatterns(yarn)
 
@@ -33,9 +36,7 @@ export function usePatternSearch() {
         return
       }
 
-      const fetchedPatterns: Pattern[] = []
-
-      const filteredResults = searchResults.filter((result: { title: string }) => {
+      const filteredResults = searchResults.filter((result) => {
         const title = result.title.toLowerCase()
 
         return (
@@ -48,7 +49,55 @@ export function usePatternSearch() {
 
       console.log('Filtrerede søgeresultater:', filteredResults)
 
-      for (const result of filteredResults) {
+      const uniqueResults = filteredResults.filter(
+        (result, index, results) =>
+          index === results.findIndex((item) => item.url === result.url)
+      )
+      
+      remainingSearchResults.value = uniqueResults
+
+      await processSearchResults(remainingSearchResults.value.splice(0, 5), yarn)
+     
+      searchedYarn.value = { ...yarn }
+      router.push({ name: 'patternResults' })
+    } catch (error) {
+      console.error('Fejl ved søgning efter opskrifter:', error)
+      searchError.value = 'Der opstod en fejl under søgningen. Prøv igen senere.'
+    } finally {
+      isLoading.value = false
+      loadingYarn.value = null
+    }
+  }
+
+  async function findMorePatterns() {
+    const yarn = searchedYarn.value
+
+    if (isLoading.value || !yarn || remainingSearchResults.value.length === 0) {
+      return
+    }
+
+    isLoading.value = true
+    searchError.value = ''
+
+    try {
+      await processSearchResults(
+        remainingSearchResults.value.splice(0, 5),
+        yarn
+      )
+    } catch (error) {
+      console.error('Fejl ved søgning efter flere opskrifter:', error)
+      searchError.value = 'Der opstod en fejl. Prøv igen senere.'
+    } finally {
+      isLoading.value = false
+    }
+  }
+
+
+
+  async function  processSearchResults(results: SearchResults[], yarn: Yarn) {
+    const fetchedPatterns: Pattern[] = []
+
+    for (const result of results) {
         try {
           console.log('Undersøger søgeresultatet:', result.title)
 
@@ -62,9 +111,9 @@ export function usePatternSearch() {
         }
       }
 
-      if (filteredResults.length > 0 && fetchedPatterns.length === 0) {
+      if (results.length > 0 && fetchedPatterns.length === 0) {
         searchError.value =
-          'Der kunne ikke findes tilstrækkelige oplysninger fra de fundne opskrifter. Prøv igen senere eller søg med et andet garn.'
+          'Der kunne ikke hentes tilstrækkelige oplysninger fra de senest undersøgte opskrifter.'
         return
       }
 
@@ -112,18 +161,12 @@ export function usePatternSearch() {
         })
       })
       console.log('De her oplysninger bliver vist:', patternMatch.value)
-      searchedYarn.value = { ...yarn }
-      router.push({ name: 'patternResults' })
-    } catch (error) {
-      console.error('Fejl ved søgning efter opskrifter:', error)
-      searchError.value = 'Der opstod en fejl under søgningen. Prøv igen senere.'
-    } finally {
-      isLoading.value = false
-      loadingYarn.value = null
-    }
-  }
 
-  async function searchBravePatterns(yarn: Yarn) {
+  }
+    
+  
+
+  async function searchBravePatterns(yarn: Yarn): Promise<SearchResults[]> {
     const { minGauge, maxGauge } = parseGauge(yarn.gauge)
 
     console.log('Minimum strikkefasthed:', minGauge)
@@ -169,6 +212,7 @@ export function usePatternSearch() {
 
   return {
     findPatterns,
+    findMorePatterns,
     isLoading,
     loadingYarn,
     searchError

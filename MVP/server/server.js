@@ -73,7 +73,7 @@ app.get('/api/search-patterns', async (req, res) => {
   try {
     const url = new URL('https://api.search.brave.com/res/v1/web/search')
     url.searchParams.set('q', query)
-    url.searchParams.set('count', '5')
+    url.searchParams.set('count', '20')
 
     const response = await fetch(url, {
       headers: {

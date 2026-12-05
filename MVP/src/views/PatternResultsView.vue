@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { usePatternMatch } from '@/composables/usePatternMatch';
+import { usePatternSearch } from '@/composables/usePatternSearch';
+import LoadingSpinner from '@/components/LoadingSpinner.vue';
 
-const { patternMatch, searchedYarn } = usePatternMatch()
+const { patternMatch, searchedYarn, remainingSearchResults } = usePatternMatch()
+
+const { findMorePatterns, isLoading, searchError } = usePatternSearch()
 
 
 </script>
@@ -20,9 +24,15 @@ const { patternMatch, searchedYarn } = usePatternMatch()
         <p>Strikkefasthed: {{ searchedYarn.gauge }} m/10 cm</p>
 
     </div>
-    <div v-if="patternMatch.length === 0">
+    <div v-if="patternMatch.length === 0 && !isLoading">
         <p>Der er ingen opskriftsforslag at vise.</p>
-        <p>Prøv at søge igen eller tilpas dine garnoplysninger</p>
+
+        <p v-if="remainingSearchResults.length > 0">
+            Du kan vælge at få undersøgt flere opskrifter.
+        </p>
+        <p v-else>
+            Prøv at søge igen eller tilpas dine garnoplysninger
+        </p>
 
         <RouterLink to="/yarninventory">
             Tilbage til garnlager
@@ -82,6 +92,23 @@ rel="noopener noreferrer"
 Se opskrift
 </a>
 </div>
+
+<div v-if="isLoading">
+    <LoadingSpinner />
+    <p>Undersøger flere opskrifter...</p>
+</div>
+
+<p v-if="searchError" role="alert">
+    {{ searchError }}
+</p>
+
+<button
+v-if="remainingSearchResults.length > 0"
+:disabled="isLoading"
+@click="findMorePatterns"
+>
+Find flere opskrifter
+</button>
 </template>
 <style scoped>
 .yarn-option {
