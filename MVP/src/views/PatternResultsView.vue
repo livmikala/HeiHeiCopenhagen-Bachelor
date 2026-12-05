@@ -7,11 +7,19 @@ const { patternMatch, searchedYarn, remainingSearchResults } = usePatternMatch()
 
 const { findMorePatterns, isLoading, searchError } = usePatternSearch()
 
+function getSourceDomain(url:string): string {
+    return new URL(url).hostname.replace(/^www\./, '')
+}
 
 </script>
 <template>
     <h1>Opskrifter til dit garn</h1>
-    <p>Forslag baseret på dine garnoplysninger</p>
+    <p>
+        Opskriftsforslagene er baseret på din angivne strikkefasthed.
+        Vurderingen af garnmængden er baseret på garnets løbelængde.
+        Garnets materiale og øvrige egenskaber indgår ikke i vurderingen.
+        Lav altid en strikkeprøve, inden du påbegynder et projekt.
+    </p>
     <div v-if="searchedYarn" class="searched-yarn">
         <h2>Du har søgt med</h2>
         <p>
@@ -43,7 +51,10 @@ v-for="match in patternMatch"
 :key="match.pattern.id"
 class="pattern-card">
 <h2>{{ match.pattern.name }}</h2>
-<p>Designer: {{ match.pattern.designer || 'Ikke oplyst' }}</p>
+<p v-if="match.pattern.designer">
+    Designer: {{ match.pattern.designer || 'Ikke oplyst' }}
+</p>
+<p v-else>Kilde: {{ getSourceDomain(match.pattern.url) }}</p>
 <p>Strikkefasthed: {{ match.pattern.gauge }} m/10 cm</p>
 <p>
     Vurderingen er baseret på garnets løbelængde.
