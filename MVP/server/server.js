@@ -27,6 +27,51 @@ const allowedDomains = [
   'anneventzel.com'
 ]
 
+function isAllowedURL(parsedURL) {
+  const hostname = parsedURL.hostname.replace(/^www\./, '')
+
+  return (
+    parsedURL.protocol === 'https:' &&
+    allowedDomains.includes(hostname) &&
+    !parsedURL.username &&
+    !parsedURL.password &&
+    !parsedURL.port
+  )
+}
+
+async function fetchWithRedirects(parsedURL) {
+  let currentURL = parsedURL
+  const maxRedirects = 3
+
+  for (let i = 0; i <= maxRedirects; i++) {
+    if (!isAllowedURL(currentURL)) {
+      throw new Error('URL er ikke tilladt')
+    }
+
+    const response = await fetch(currentURL, {
+      redirect: 'manual'
+    })
+
+    if (![301, 302, 303, 307, 308].includes(response.status)) {
+      return response
+    }
+
+    const location = response.headers.get('location')
+
+    if (!location) {
+      throw new Error('Redirect mangler destination')
+    }
+
+    if (i === maxRedirects) {
+      throw new Error('For mange redirects')
+    }
+
+    currentURL = new URL(location, currentURL)
+
+    debugLog('Redirect til:', currentURL.href)
+  }
+}
+
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 100,
@@ -131,24 +176,14 @@ app.get('/api/test-pattern-page', async (req, res) => {
       })
     }
 
-    const hostname = parsedURL.hostname.replace(/^www\./, '')
-
-    if (
-      parsedURL.protocol !== 'https:' ||
-      !allowedDomains.includes(hostname) ||
-      parsedURL.username ||
-      parsedURL.password ||
-      parsedURL.port
-    ) {
+    if (!isAllowedURL(parsedURL)) {
       return res.status(403).json({
         error: 'URL er ikke tilladt'
       })
     }
 
-    const response = await fetch(parsedURL, {
-      redirect: 'error'
-    })
-
+    const response = await fetchWithRedirects(parsedURL)
+    
     if (!response.ok) {
       throw new Error(`HTTP-fejl: ${response.status}`)
     }
