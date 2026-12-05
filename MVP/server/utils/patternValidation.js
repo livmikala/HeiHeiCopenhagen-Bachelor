@@ -43,11 +43,24 @@ export function validatePatternData(patternData) {
     return false
   }
 
+  const uniqueSizes = new Set()
+
   for (const size of patternData.sizes) {
     if (typeof size?.size !== 'string' || !size.size.trim()) {
       return false
     }
+  
+
+  const sizeLabel = size.size.trim()
+
+  if (uniqueSizes.has(sizeLabel)) {
+    return false
   }
+
+  uniqueSizes.add(sizeLabel)
+
+}
+
 
   for (const option of patternData.yarnOptions) {
     if (!Array.isArray(option?.requiredYarns) || option.requiredYarns.length === 0) {

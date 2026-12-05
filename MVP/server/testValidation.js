@@ -73,3 +73,29 @@ for (const grams of testGrams) {
 
     console.log(JSON.stringify(grams), validatePatternData(intervalPattern))
 }
+
+const duplicatSizes = structuredClone(testPattern)
+
+duplicatSizes.sizes.push({ size: 'S'})
+
+console.log(
+    'Identiske størrelsesbetegnelser:',
+    validatePatternData(duplicatSizes)
+)
+
+const ageSizes = structuredClone(testPattern)
+
+ageSizes.sizes = [
+    { size: '3 måneder' },
+    { size: '3 år' }
+]
+
+ageSizes.yarnOptions[0].requiredYarns[0].gramsBySize = {
+    '3 måneder': 50,
+    '3 år': 100
+}
+
+console.log(
+    'Størrelser med forskellige aldersenheder:',
+    validatePatternData(ageSizes)
+)
