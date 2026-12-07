@@ -8,6 +8,11 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const app = express()
+
+if (process.env.RENDER === 'true') {
+  app.set('trust proxy', 1)
+}
+
 const PORT = process.env.PORT || 3000
 const isProduction = process.env.NODE_ENV === 'production'
 
