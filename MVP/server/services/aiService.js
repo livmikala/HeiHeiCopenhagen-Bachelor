@@ -90,9 +90,15 @@ export function createPatternPrompt(aiInput, minGauge, maxGauge) {
 }
 
 let aiRequestCount = 0
-const MAX_AI_REQUEST = 100
+const MAX_AI_REQUEST = 500
+const AI_RESET_INTERVAL = 24 * 60 * 60 * 1000
+let aiResetTime = Date.now()
 
 export async function extractPatternData(prompt) {
+    if (Date.now() - aiResetTime >= AI_RESET_INTERVAL) {
+        aiRequestCount = 0
+        aiResetTime = Date.now()
+    }
     if (aiRequestCount >= MAX_AI_REQUEST) {
         throw new Error('Grænsen for OpenAI-kald er nået')
     }

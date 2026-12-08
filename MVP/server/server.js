@@ -97,7 +97,10 @@ app.get('/api/test', (req, res) => {
 })
 
 let braveRequestCount = 0
-const MAX_BRAVE_REQUEST = 50
+const MAX_BRAVE_REQUEST = 100
+const BRAVE_RESET_INTERVAL = 24 * 60 * 60 * 1000
+let braveResetTime = Date.now()
+
 
 app.get('/api/search-patterns', async (req, res) => {
   const query = req.query.q
@@ -109,6 +112,11 @@ app.get('/api/search-patterns', async (req, res) => {
     return res.status(400).json({
       error: 'Ugyldig søgeparameter'
     })
+  }
+
+  if (Date.now() - braveResetTime >= BRAVE_RESET_INTERVAL) {
+    braveRequestCount = 0
+    braveResetTime = Date.now()
   }
 
   if (braveRequestCount >= MAX_BRAVE_REQUEST) {
