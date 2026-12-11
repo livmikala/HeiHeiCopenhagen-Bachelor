@@ -1,44 +1,44 @@
-# .
 
-This template should help get you started developing with Vue 3 in Vite.
+# HeiHeiCopenhagen – Bachelorprojekt
 
-## Recommended IDE Setup
+Udvikling af et webbaseret MVP til garnregistrering og AI-assisteret opskriftssøgning.
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+## Onlineprodukt
 
-## Recommended Browser Setup
+https://heiheicopenhagen-bachelor.onrender.com
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+## Vejledning til afprøvning
 
-## Customize configuration
+Formularen kan eksempelvis udfyldes med følgende garnoplysninger:
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+| Felt | Eksempel 1 | Eksempel 2 |
+| --- | --- | --- |
+| Garnets navn | Arwetta | Peruvian Highland Wool |
+| Mærke | Filcolana | Filcolana |
+| Samlet mængde garn (gram) | 300 | 500 |
+| Løbelængde pr. nøgle (meter) | 210 | 100 |
+| Gram pr. nøgle | 50 | 50 |
+| Farve | Blå | Grøn |
+| Strikkefasthed | 26-28 | 18-20 |
+| Pindestørrelse | 3 | 4,5 |
 
-## Project Setup
+Felter markeret med * er obligatoriske.
 
-```sh
-npm install
-```
+Den samlede løbelængde beregnes automatisk ud fra de indtastede oplysninger.
 
-### Compile and Hot-Reload for Development
+### Find opskrifter
 
-```sh
-npm run dev
-```
+Ved klik på "Find opskrifter" startes en søgning med udgangspunkt i det indtastede garn. Garnet gemmes ikke i garnlageret.
 
-### Compile and Minify for Production
+### Gem i garnlager
 
-```sh
-npm run build
-```
+Ved klik på "Gem i garnlager" gemmes garnet i brugerens garnlager.
 
-### Lint with [ESLint](https://eslint.org/)
+Under "Mit garnlager" kan brugeren se sit gemte garn og efterfølgende søge efter opskrifter med udgangspunkt i det valgte garn.
 
-```sh
-npm run lint
-```
+## Bemærkninger til MVP
+
+- Garnlageret gemmes lokalt i brugerens browser.
+- Opskriftssøgningen kan tage tid, da opskriftsdata udtrækkes og struktureres ved hjælp af AI.
+- Søgeresultaterne kan variere fra søgning til søgning.
+- Oplysningerne bør altid kontrolleres mod den originale opskrift.
