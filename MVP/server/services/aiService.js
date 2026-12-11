@@ -1,3 +1,5 @@
+////AI-assisteret udviklin af prompt og JSON-struktur (OpenAI 2026, Bilag 15.6.1 og 15.6.2)
+
 export function createPatternPrompt(aiInput, minGauge, maxGauge) {
     return `
     Extract structured information from an existing 
@@ -89,10 +91,14 @@ export function createPatternPrompt(aiInput, minGauge, maxGauge) {
     `
 }
 
+//AI-assisteret udvikling af kvotebegrænsning (OpenAI 2026, Bilag 15.12)
+
 let aiRequestCount = 0
 const MAX_AI_REQUEST = 500
 const AI_RESET_INTERVAL = 24 * 60 * 60 * 1000
 let aiResetTime = Date.now()
+
+//AI-assisteret udvikling af API-integration og fejlhåndtering (OpenAI 2026, Bilag 15.6.3-15.6.5 og 15.12)
 
 export async function extractPatternData(prompt) {
     if (Date.now() - aiResetTime >= AI_RESET_INTERVAL) {

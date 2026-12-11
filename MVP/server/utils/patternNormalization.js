@@ -1,3 +1,5 @@
+//AI-assisteret udvikling (OpenAI 2026, Bilag 15.7.3)
+
 export function normalizePatternData(patternData, url) {
   return {
     ...patternData,

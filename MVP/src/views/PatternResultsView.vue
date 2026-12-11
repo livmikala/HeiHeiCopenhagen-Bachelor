@@ -46,6 +46,7 @@ function getSourceDomain(url:string): string {
             Tilbage til garnlager
         </RouterLink>
     </div>
+    <!--AI-assisteret udvikling af samlet resultatvisning og garnalternativer (OpenAI 2026, Bilag 15.10.1 og 15.11.1)-->
 <div 
 v-for="match in patternMatch"
 :key="match.pattern.id"

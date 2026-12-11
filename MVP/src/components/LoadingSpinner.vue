@@ -1,3 +1,4 @@
+<!--AI-assisteret udvikling af loading-indikator og animation (OpenAI 2026) -->
 <template>
     <div class="loading-container" role="status">
         <span class="spinner" aria-hidden="true"></span>

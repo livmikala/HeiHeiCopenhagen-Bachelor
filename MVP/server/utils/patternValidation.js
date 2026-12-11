@@ -1,3 +1,5 @@
+//AI-assisteret udvikling (OpenAI 2026, Bilag 15.7.2)
+
 function validateGrams(grams) {
   if (typeof grams === 'number') {
     return Number.isFinite(grams) && grams > 0
@@ -21,6 +23,8 @@ function validateGrams(grams) {
 
   return false
 }
+
+//AI-assisteret udvikling (OpenAI 2026, Bilag 15.7.1)
 
 export function validatePatternData(patternData) {
   if (!patternData || typeof patternData !== 'object' || Array.isArray(patternData)) {

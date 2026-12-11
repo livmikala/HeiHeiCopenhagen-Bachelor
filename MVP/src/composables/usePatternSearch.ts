@@ -25,6 +25,8 @@ export function usePatternSearch() {
   const { patternMatch, searchedYarn, remainingSearchResults } = usePatternMatch()
   const router = useRouter()
 
+//AI-assisteret udvikling udvikling af filtrering og søgefunktionalitet (OpenAI 2026, Bilag 15.9 og 15.10)
+
   async function findPatterns(yarn: Yarn) {
     if (isLoading.value) return
 
@@ -73,6 +75,8 @@ export function usePatternSearch() {
     }
   }
 
+//AI-assisteret udvikling af portionsvis behandling af søgeresultater (OpenAI 2026, Bilag 15.9.2)
+
   async function findMorePatterns() {
     const yarn = searchedYarn.value
 
@@ -92,6 +96,8 @@ export function usePatternSearch() {
       isLoading.value = false
     }
   }
+
+//AI-assisteret udvikling af matchinglogik og resultatstruktur (OpenAI 2026, Bilag 15.10 og 15.11)
 
   async function processSearchResults(results: SearchResults[], yarn: Yarn) {
     const fetchedPatterns: Pattern[] = []
@@ -162,6 +168,8 @@ export function usePatternSearch() {
     debugLog('De her oplysninger bliver vist:', patternMatch.value)
   }
 
+//AI-assisteret udvikling af dynamiske søgestrenge (OpenAI 2026, Bilag 15.9.1)
+
   async function searchBravePatterns(yarn: Yarn): Promise<SearchResults[]> {
     const { minGauge, maxGauge } = parseGauge(yarn.gauge)
 
@@ -196,6 +204,8 @@ export function usePatternSearch() {
 
     return results
   }
+
+//AI-assisteret integration af frontend og backend (OpenAI 2026, Bilag 15.8.1)
 
   async function fetchPatternData(url: string, gauge: string): Promise<Pattern> {
     const response = await fetch(

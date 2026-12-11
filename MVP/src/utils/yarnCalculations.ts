@@ -1,3 +1,5 @@
+// AI-assisteret udvikling (OpenAI, Bilag 15.4.2)
+
 export function calculateTotalMeters(
     grams: number,
     gramsPerSkein: number,
@@ -10,6 +12,8 @@ export function calculateTotalMeters(
     return (grams/gramsPerSkein) * meters
 }
 
+//AI-assisteret udvikling (OpenAI 2026, Bilag 15.5.5)
+
 export function calculateRequiredMeters(
     requiredGrams: number,
     gramsPerSkein: number,
@@ -21,6 +25,8 @@ if (gramsPerSkein <= 0) {
 }    
     return (requiredGrams/gramsPerSkein) * metersPerSkein
 }
+
+//AI-assisteret udvikling (OpenAI 2026, Bilag 15.5.6)
 
 export function getMetersBySize(
     gramsBySize: Record<string, number | string>,

@@ -6,7 +6,11 @@ import { calculateTotalMeters } from '@/utils/yarnCalculations'
 import { validateGauge } from '@/utils/yarnValidation'
 import type { Yarn } from '@/types/Yarn'
 
+//AI-assisteret udvikling af lokal lagring og indlæsning af garnlager (OpenAI 2026, Bilag 15.4.1)
+
 const savedYarn = ref<Yarn[]>(JSON.parse(localStorage.getItem('savedYarn') || '[]'))
+
+//AI-assisteret refaktorering af søgefunktionalitet (OpenAI 2026, Bilag 15.10)
 
 const { findPatterns, isLoading, loadingYarn, searchError } = usePatternSearch()
 

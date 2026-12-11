@@ -26,6 +26,8 @@ const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 const distPath = path.resolve(__dirname, '../dist')
 
+//AI-assisteret udvikling udvikling af domæne- og URL-validering (OpenAI 2026, Bilag 15.12)
+
 const allowedDomains = [
   'myfavouritethings-knitwear.com',
   'knittingforolive.dk',
@@ -43,6 +45,8 @@ function isAllowedURL(parsedURL) {
     !parsedURL.port
   )
 }
+
+//AI-assisteret udvikling af redirect-håndtering (OpenAI 2026, Bilag 15.12)
 
 async function fetchWithRedirects(parsedURL) {
   let currentURL = parsedURL
@@ -77,6 +81,8 @@ async function fetchWithRedirects(parsedURL) {
   }
 }
 
+//AI-assisteret udvikling af rate limiting (OpenAI 2026, Bilag 15.12.1)
+
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 100,
@@ -95,6 +101,8 @@ console.log('OpenAI API-nøgle fundet:', Boolean(process.env.OPENAI_API_KEY))
 app.get('/api/test', (req, res) => {
   res.json({ message: 'Hej fra HeiHeiCopenhagen backend' })
 })
+
+//AI-assisteret udvikling af kvotebegrænsning (OpenAI 2026, Bilag 15.12)
 
 let braveRequestCount = 0
 const MAX_BRAVE_REQUEST = 100
@@ -157,6 +165,8 @@ app.get('/api/search-patterns', async (req, res) => {
     res.status(500).json({ error: 'Søgningen mislykkedes' })
   }
 })
+
+//AI-assisteret integration af dataudtræk og behandling af AI-svar (OpenAI 2026, Bilag 15.6 og 15.8)
 
 app.get('/api/test-pattern-page', async (req, res) => {
   try {
@@ -270,6 +280,8 @@ app.get('/api/test-pattern-page', async (req, res) => {
     res.status(500).json({ error: 'Kunne ikke hente opskriftssiden' })
   }
 })
+
+//AI-assisteret opsætning af produktionsmiljø (OpenAI 2026, Bilag 15.13)
 
 app.use(express.static(distPath))
 

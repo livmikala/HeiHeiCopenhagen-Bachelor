@@ -8,6 +8,8 @@ import type { Yarn } from '@/types/Yarn'
 
 const { findPatterns, isLoading, searchError } = usePatternSearch()
 
+//AI-assisteret udvikling af reaktiv garnformular (OpenAI 2026, Bilag 15.4.3)
+
 const yarnForm = ref<HTMLFormElement | null>(null)
 const yarnName = ref('')
 const yarnBrand = ref('')
@@ -19,6 +21,8 @@ const yarnGauge = ref('')
 const yarnNeedleSize = ref('')
 const validationError = ref('')
 const saveSucces = ref('')
+
+//AI-assisteret udvikling af reaktiv beregning af løbelængde (OpenAI 2026, Bilag 15.4.2 og 15.4.3)
 
 const totalMeters = computed(() => {
     const grams = yarnGrams.value
@@ -85,6 +89,8 @@ function submitSearch() {
 
   findPatterns(yarn)
 }
+
+//AI-assisteret implementering af localStorage (OpenAI 2026, Bilag 15.4.1)
 
 function saveYarn() {
  const yarn = createYarn()

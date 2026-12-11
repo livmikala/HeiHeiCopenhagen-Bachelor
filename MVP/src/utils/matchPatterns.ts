@@ -1,5 +1,7 @@
 import type { Pattern }  from '@/types/Pattern'
 
+//AI-assisteret udvikling (OpenAI 2026, Bilag 15.5.3)
+
 export function matchGauge (
     yarnMinGauge: number,
     yarnMaxGauge: number,
@@ -7,6 +9,8 @@ export function matchGauge (
 ) : boolean {
     return patternGauge >= yarnMinGauge && patternGauge <= yarnMaxGauge
 }
+
+//AI-assisteret udvikling (OpenAI 2026, Bilag 15.5.3)
 
 export function findMatchingPatterns(
     minGauge: number,
@@ -18,6 +22,8 @@ export function findMatchingPatterns(
 )
 }
 
+//AI-genereret funktion med efterfølgende tilpasning (OpenAI 2026, Bilag 15.5.1)
+
 export function parseGauge(gauge: string) {
     gauge = String(gauge)
     const parts = gauge.split('-').map(Number)
@@ -27,6 +33,8 @@ export function parseGauge(gauge: string) {
 
     return { minGauge, maxGauge }
 }
+
+//AI-assisteret udvikling (OpenAI 2026, Bilag 15.5.4)
 
 export function checkYarnAmount(
     gramsBySize: Record<string, number>,
@@ -41,6 +49,8 @@ export function checkYarnAmount(
         }
     })
 }
+
+//AI-assisteret udvikling (OpenAI 2026, Bilag 15.5.7 og 15.10.2)
 
 export function checkYarnMeters(
     metersBySize: { 
